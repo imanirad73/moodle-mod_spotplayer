@@ -34,8 +34,8 @@
         <FIELD NAME="licenseid" TYPE="char" LENGTH="24" NOTNULL="false" SEQUENCE="false" COMMENT="SpotPlayer licence _id"/>
         <FIELD NAME="licensekey" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="SpotPlayer licence key"/>
         <FIELD NAME="licenseurl" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="SpotPlayer licence url path"/>
-        <FIELD NAME="name" TYPE="char" LENGTH="255" NOTNULL="true" DEFAULT="" SEQUENCE="false" COMMENT="Licence name sent to SpotPlayer"/>
-        <FIELD NAME="watermark" TYPE="char" LENGTH="255" NOTNULL="true" DEFAULT="" SEQUENCE="false" COMMENT="Watermark text sent to SpotPlayer"/>
+        <FIELD NAME="name" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Licence name sent to SpotPlayer"/>
+        <FIELD NAME="watermark" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Watermark text sent to SpotPlayer"/>
         <FIELD NAME="test" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 if created as a SpotPlayer test licence"/>
         <FIELD NAME="status" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="0 pending, 1 issued, 2 failed"/>
         <FIELD NAME="lasterror" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Last error message returned by SpotPlayer"/>
