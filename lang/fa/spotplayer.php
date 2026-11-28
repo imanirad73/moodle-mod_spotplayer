@@ -1,0 +1,76 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+/**
+ * Persian strings for mod_spotplayer.
+ *
+ * @package    mod_spotplayer
+ * @copyright  2026 Ali Imanirad <airid73@gmail.com> {@link https://imanirad.ir}
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+$string['accesslimit'] = 'حد دسترسی';
+$string['accesslimit_help'] = 'محتواهایی از دوره اسپات‌پلیر که لایسنس می‌تواند باز کند، بر اساس شماره‌هایی که در صفحه دوره در پنل اسپات‌پلیر نمایش داده می‌شود. نمونه‌ها: <code>0-</code> همه محتوا، <code>1-5</code> محتوای ۱ تا ۵، <code>1,4-6,10-</code> محتوای ۱، ۴ تا ۶ و از ۱۰ به بعد. اگر دانشجو محتوایی خارج از این حد را باز کند، اسپات‌پلیر او را به لینک پشتیبانی تعیین‌شده برای دوره در پنل هدایت می‌کند.';
+$string['apiheading'] = 'حساب اسپات‌پلیر';
+$string['apikey'] = 'کلید API';
+$string['apikey_desc'] = 'کلید API که در داشبورد پنل اسپات‌پلیر نمایش داده می‌شود. با تغییر کلمه عبور پنل یا تمدید کلید، اسپات‌پلیر کلید جدیدی صادر می‌کند؛ در این صورت این تنظیم را به‌روز کنید.';
+$string['domain'] = 'دامنه ریبرندینگ';
+$string['domain_desc'] = 'فقط اگر سرویس ریبرندینگ اسپات‌پلیر برای حساب شما فعال است: دامنه‌ای که در آن تنظیم کرده‌اید، برای مثال <code>app.example.com</code>. برای استفاده از دامنه خود اسپات‌پلیر خالی بگذارید.';
+$string['error_accesslimit'] = 'اعداد و بازه‌ها را با کاما جدا کنید، برای مثال 0- یا 1,4-6,10-.';
+$string['error_spcourseid'] = 'شناسه دوره اسپات‌پلیر ۲۴ کاراکتر است و فقط شامل ارقام 0 تا 9 و حروف a تا f است. آن را با دکمه «کپی شناسه» در صفحه دوره‌های پنل اسپات‌پلیر کپی کنید.';
+$string['eventcoursemoduleinstancelistviewed'] = 'فهرست فعالیت‌های اسپات‌پلیر مشاهده شد';
+$string['eventcoursemoduleviewed'] = 'فعالیت اسپات‌پلیر مشاهده شد';
+$string['licenseheading'] = 'لایسنس‌های جدید';
+$string['licenseheading_desc'] = 'قالب نام لایسنس و متن واترمارک. متغیرهای قابل استفاده: <code>{firstname}</code>، <code>{lastname}</code>، <code>{fullname}</code>، <code>{email}</code>، <code>{username}</code>، <code>{idnumber}</code>، <code>{phone1}</code>، <code>{phone2}</code> و <code>{profile_field_SHORTNAME}</code> برای فیلد سفارشی پروفایل. اگر نتیجه خالی باشد، لایسنس ساخته نمی‌شود.';
+$string['modulename'] = 'اسپات‌پلیر';
+$string['modulename_help'] = 'فعالیت اسپات‌پلیر برای هر دانشجو یک لایسنس اختصاصی برای دوره‌ای که با اسپات‌پلیر (spotplayer.ir) محافظت شده صادر می‌کند. دانشجو کلید لایسنس را برای استفاده در برنامه‌های اسپات‌پلیر دریافت می‌کند و در صورت فعال بودن، می‌تواند دوره را در پخش‌کننده وب همین صفحه ببیند. روی ویدیوها واترمارکی با مشخصات دانشجو نمایش داده می‌شود.';
+$string['modulenameplural'] = 'فعالیت‌های اسپات‌پلیر';
+$string['nametemplate'] = 'نام لایسنس';
+$string['nametemplate_desc'] = 'نام لایسنس در پنل اسپات‌پلیر. فقط به شما و برای جستجو نمایش داده می‌شود.';
+$string['pluginadministration'] = 'مدیریت اسپات‌پلیر';
+$string['pluginname'] = 'اسپات‌پلیر';
+$string['privacy:metadata:spotplayer'] = 'برای ساخت لایسنس، افزونه اطلاعاتی از کاربر را به سرویس اسپات‌پلیر (spotplayer.ir) ارسال می‌کند.';
+$string['privacy:metadata:spotplayer:course'] = 'دوره اسپات‌پلیری که لایسنس برای آن است.';
+$string['privacy:metadata:spotplayer:name'] = 'نام لایسنس که از پروفایل کاربر ساخته می‌شود.';
+$string['privacy:metadata:spotplayer:watermark'] = 'متن واترمارک نمایش‌داده‌شده روی ویدیوها که از پروفایل کاربر ساخته می‌شود، برای مثال شماره موبایل.';
+$string['privacy:metadata:spotplayer_license'] = 'لایسنس‌های اسپات‌پلیر صادرشده برای کاربران.';
+$string['privacy:metadata:spotplayer_license:licenseid'] = 'شناسه لایسنس اسپات‌پلیر.';
+$string['privacy:metadata:spotplayer_license:licensekey'] = 'کلید لایسنس که در برنامه‌های اسپات‌پلیر استفاده می‌شود.';
+$string['privacy:metadata:spotplayer_license:name'] = 'نام لایسنس ارسال‌شده به اسپات‌پلیر.';
+$string['privacy:metadata:spotplayer_license:spcourseid'] = 'شناسه دوره اسپات‌پلیر.';
+$string['privacy:metadata:spotplayer_license:timecreated'] = 'زمان ساخت لایسنس.';
+$string['privacy:metadata:spotplayer_license:userid'] = 'کاربری که لایسنس متعلق به اوست.';
+$string['privacy:metadata:spotplayer_license:watermark'] = 'متن واترمارک ارسال‌شده به اسپات‌پلیر.';
+$string['revokeinfo'] = 'تغییر یا لغو لایسنس‌ها';
+$string['revokeinfo_desc'] = 'لغو ثبت‌نام کاربر، حذف این فعالیت یا حذف درس، لایسنس اسپات‌پلیر کاربر را تغییر نمی‌دهد: اسپات‌پلیر امکانی برای لغو لایسنس از طریق API ارائه نمی‌کند و لایسنس در برنامه‌های اسپات‌پلیر همچنان کار می‌کند. برای تغییر یا غیرفعال کردن یک لایسنس، آن را با لینکی که در فهرست لایسنس‌ها نمایش داده می‌شود در پنل اسپات‌پلیر باز کنید.';
+$string['settings'] = 'تنظیمات';
+$string['sitelicenses'] = 'لایسنس‌های اسپات‌پلیر';
+$string['spcourseid'] = 'شناسه دوره اسپات‌پلیر';
+$string['spcourseid_help'] = 'شناسه دوره در پنل اسپات‌پلیر شما. در صفحه دوره‌های پنل، از دکمه «کپی شناسه» کنار دوره استفاده کنید. هر دانشجو برای این دوره اسپات‌پلیر فقط یک لایسنس دریافت می‌کند، حتی اگر دوره در چند فعالیت استفاده شده باشد.';
+$string['spotplayer:addinstance'] = 'افزودن فعالیت اسپات‌پلیر جدید';
+$string['spotplayer:getlicense'] = 'دریافت لایسنس اسپات‌پلیر';
+$string['spotplayer:managelicenses'] = 'مدیریت لایسنس‌های اسپات‌پلیر کاربران دیگر';
+$string['spotplayer:view'] = 'مشاهده فعالیت اسپات‌پلیر';
+$string['spotplayer:viewlicenses'] = 'مشاهده لایسنس‌های اسپات‌پلیر کاربران دیگر';
+$string['spotplayersettings'] = 'اسپات‌پلیر';
+$string['testmode'] = 'لایسنس‌های تستی';
+$string['testmode_desc'] = 'به جای لایسنس واقعی، لایسنس تستی اسپات‌پلیر ساخته شود. هر لایسنس تستی جدید جایگزین لایسنس تستی قبلی حساب اسپات‌پلیر شما می‌شود و اسپات‌پلیر لایسنس‌های تستی را پس از یک هفته حذف می‌کند. فقط برای آزمایش افزونه استفاده کنید و پیش از شروع استفاده دانشجویان، آن را غیرفعال کنید.';
+$string['watermarktemplate'] = 'متن واترمارک';
+$string['watermarktemplate_desc'] = 'متنی که به عنوان واترمارک روی ویدیوها نمایش داده می‌شود. از مقداری استفاده کنید که کاربر را مشخص می‌کند و یکتاست، مانند شماره موبایل تأییدشده: اسپات‌پلیر لایسنسی را که متن واترمارک آن در لایسنس دیگری از همان دوره استفاده شده باشد نمی‌پذیرد.';
+$string['webplayer'] = 'نمایش پخش‌کننده وب';
+$string['webplayer_help'] = 'پخش‌کننده وب اسپات‌پلیر در صفحه فعالیت نمایش داده شود تا دانشجو بتواند دوره را در مرورگر ببیند. فعال کردن لایسنس در مرورگر یکی از دستگاه‌های مجاز لایسنس را مصرف می‌کند. دانشجو همیشه می‌تواند از کلید لایسنس در برنامه‌های اسپات‌پلیر استفاده کند.';

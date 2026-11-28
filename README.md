@@ -1,0 +1,222 @@
+# SpotPlayer (`mod_spotplayer`)
+
+> [!WARNING]
+> **This plugin is under active development and is not ready for production use.**
+> Features may be incomplete, and the database structure may change without an upgrade path.
+> Please do not install it on a live Moodle site yet. Watch this repository or check the
+> [Releases](https://github.com/imanirad73/moodle-mod_spotplayer/releases) page for the first stable version.
+
+An activity module that connects a Moodle course to a course protected by
+[SpotPlayer](https://spotplayer.ir), so every student gets their own SpotPlayer licence with a
+personal watermark, without leaving Moodle.
+
+## Features
+
+- Add a *SpotPlayer* activity to any course and link it to a course in your SpotPlayer panel.
+- Students request their licence from the activity page and get a licence key for the SpotPlayer apps
+  (Windows, macOS, Android, iOS) and, optionally, watch in the SpotPlayer web player on the same page.
+- One licence per student and SpotPlayer course: a student never gets a second licence for the same
+  SpotPlayer course, even if it is used in several activities or courses.
+- The licence name and the watermark text are built from the student's profile (for example a verified
+  mobile number) using templates set by the administrator.
+- Per-activity access limit: which items of the SpotPlayer course the licence can open.
+- Teachers see which students have a licence; administrators see all licences on the site. Every licence
+  links to its page in the SpotPlayer panel.
+- English and Persian interface with right-to-left support.
+
+## Requirements
+
+- Moodle 4.5 or later (tested up to 5.3)
+- PHP 8.1 or later (as required by your Moodle version)
+- A SpotPlayer account with at least one course, and its API key
+- Outgoing HTTPS from the Moodle server to `panel.spotplayer.ir` and `app.spotplayer.ir`
+  (or your SpotPlayer rebranding domain)
+
+## Installation
+
+### Manual installation from a ZIP file
+
+1. Download the latest release ZIP from the
+   [Releases](https://github.com/imanirad73/moodle-mod_spotplayer/releases) page.
+2. Extract it into `<moodle dirroot>/mod/spotplayer`
+   (for Moodle 5.1 and later: `<moodle dirroot>/public/mod/spotplayer`).
+3. Log in as an administrator and visit *Site administration → Notifications* to finish the installation.
+
+### Installation with Git
+
+```bash
+cd <moodle dirroot>          # add /public for Moodle 5.1+
+git clone https://github.com/imanirad73/moodle-mod_spotplayer.git mod/spotplayer
+```
+Then visit *Site administration → Notifications*.
+
+## Configuration
+
+*Site administration → Plugins → Activity modules → SpotPlayer → Settings*
+
+| Setting | Description |
+|---|---|
+| API key | The API key from the dashboard of your SpotPlayer panel. SpotPlayer issues a new key when the panel password changes or the key is renewed; update the setting when that happens. |
+| Rebranding domain | Only if the SpotPlayer rebranding service is active: your domain, for example `app.example.com`. |
+| Test licences | Create SpotPlayer test licences instead of real ones. Each test licence replaces the previous one, and SpotPlayer deletes them after a week. Turn it off before students use the activity. |
+| Licence name | Template for the licence name shown in the SpotPlayer panel. Default: `{firstname} {lastname}`. |
+| Watermark text | Template for the watermark shown on the videos. Default: `{phone2}` (mobile phone). |
+
+Placeholders for the templates: `{firstname}`, `{lastname}`, `{fullname}`, `{email}`, `{username}`,
+`{idnumber}`, `{phone1}`, `{phone2}` and `{profile_field_SHORTNAME}` for a custom profile field.
+The watermark text must identify the student and be unique: SpotPlayer rejects a licence whose
+watermark text is already used by another licence of the same course. A verified mobile number is
+recommended.
+
+Other license settings (number of devices, offline days, watermark position and style) come from the
+default licence settings of your SpotPlayer panel.
+
+## Usage
+
+**Teacher**
+
+1. In the SpotPlayer panel, open *Courses* and copy the ID of the course with the *Copy ID* button.
+2. In Moodle, add a *SpotPlayer* activity to the course and paste the ID into *SpotPlayer course ID*.
+3. Optionally set the *Access limit* (default `0-`, all content) and whether to show the web player.
+
+**Student**
+
+1. Open the activity and request the licence.
+2. Copy the licence key into the SpotPlayer app, or watch in the web player if it is enabled.
+
+## Changing or revoking licences
+
+Unenrolling a student, deleting the activity or deleting the course **does not change the student's
+SpotPlayer licence**. SpotPlayer offers no way to revoke a licence through its API, so the licence keeps
+working in the SpotPlayer apps. To change or disable a licence, open it in the SpotPlayer panel with the
+link shown next to it in the licence list of the activity or in
+*Site administration → Plugins → Activity modules → SpotPlayer → SpotPlayer licences*.
+The link opens `https://panel.spotplayer.ir/license/edit/<licence ID>` and requires a login to the
+SpotPlayer panel.
+
+## Capabilities
+
+| Capability | Description | Default roles |
+|---|---|---|
+| `mod/spotplayer:addinstance` | Add a SpotPlayer activity | Editing teacher, Manager |
+| `mod/spotplayer:view` | Open the activity | Student, Teacher, Editing teacher, Manager |
+| `mod/spotplayer:getlicense` | Request a licence for oneself (uses SpotPlayer account credit) | Student |
+| `mod/spotplayer:viewlicenses` | See the licences of other users in the activity | Teacher, Editing teacher, Manager |
+| `mod/spotplayer:managelicenses` | Issue licences for other users and retry failed ones | Editing teacher, Manager |
+
+## Privacy
+
+The plugin stores, for each licence: the user, the SpotPlayer course ID, the licence ID and key, the
+licence name, the watermark text and the creation time. To create a licence it sends the licence name,
+the watermark text and the SpotPlayer course ID to SpotPlayer (spotplayer.ir).
+It implements the Moodle Privacy API, so data stored in Moodle can be exported and deleted through the
+standard data-privacy tools. Data held by SpotPlayer must be removed in the SpotPlayer panel.
+
+## Languages
+
+English and Persian (فارسی) are included, with full right-to-left support.
+Further translations are welcome via [AMOS](https://lang.moodle.org/).
+
+## Upgrading
+
+Replace the plugin folder with the new version (or `git pull`) and visit
+*Site administration → Notifications*. See [CHANGES.md](CHANGES.md) for what changed.
+
+## Uninstalling
+
+*Site administration → Plugins → Plugins overview → Uninstall*. All SpotPlayer activities and the
+licence records stored in Moodle are deleted. Licences in your SpotPlayer account are not changed.
+
+## Support and bug reports
+
+Please report bugs and request features in the
+[issue tracker](https://github.com/imanirad73/moodle-mod_spotplayer/issues).
+For security issues, do not open a public issue — email airid73@gmail.com instead.
+
+This plugin is not developed by SpotPlayer. For questions about your SpotPlayer account, courses
+or apps, contact SpotPlayer support.
+
+## Moodle release support
+
+| Plugin version | Moodle versions |
+|---|---|
+| 0.1 | 4.5 – 5.3 |
+
+## Author
+
+Ali Imanirad — [imanirad.ir](https://imanirad.ir)
+
+## License
+
+This program is free software: you can redistribute it and/or modify it under the terms of the
+GNU General Public License as published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version. See [LICENSE](LICENSE).
+
+© 2026 Ali Imanirad
+
+## راهنمای فارسی
+
+<div dir="rtl">
+
+> [!WARNING]
+> **این افزونه در حال توسعه است و هنوز برای استفاده در سایت‌های واقعی آماده نیست.**
+> لطفاً تا انتشار نسخه پایدار، آن را روی سایت Moodle اصلی خود نصب نکنید.
+> برای اطلاع از نسخه‌های جدید، صفحه [Releases](https://github.com/imanirad73/moodle-mod_spotplayer/releases) را دنبال کنید.
+
+### معرفی
+
+این افزونه یک فعالیت به Moodle اضافه می‌کند که درس Moodle را به یک دوره محافظت‌شده در
+[اسپات‌پلیر](https://spotplayer.ir) متصل می‌کند. هر دانشجو یک لایسنس اختصاصی با واترمارک شخصی دریافت
+می‌کند، بدون این که از Moodle خارج شود.
+
+### امکانات
+
+- افزودن فعالیت *اسپات‌پلیر* به درس و اتصال آن به یک دوره در پنل اسپات‌پلیر.
+- دریافت لایسنس توسط دانشجو از صفحه فعالیت، نمایش کلید لایسنس برای برنامه‌های اسپات‌پلیر و در صورت فعال بودن، پخش‌کننده وب در همان صفحه.
+- برای هر دانشجو و هر دوره اسپات‌پلیر فقط یک لایسنس، حتی اگر دوره در چند فعالیت یا درس استفاده شده باشد.
+- ساخت نام لایسنس و متن واترمارک از پروفایل دانشجو (مثلاً شماره موبایل تأییدشده) با قالبی که مدیر تعیین می‌کند.
+- حد دسترسی برای هر فعالیت: کدام محتواهای دوره اسپات‌پلیر با لایسنس باز می‌شوند.
+- فهرست لایسنس‌ها برای استاد و مدیر سایت، با لینک هر لایسنس به صفحه آن در پنل اسپات‌پلیر.
+- رابط انگلیسی و فارسی با پشتیبانی کامل از راست‌به‌چپ.
+
+### پیش‌نیازها
+
+- Moodle نسخه ۴.۵ یا بالاتر (آزمایش‌شده تا ۵.۳)
+- PHP نسخه ۸.۱ یا بالاتر (طبق نیاز نسخه Moodle شما)
+- حساب اسپات‌پلیر با دست‌کم یک دوره و کلید API آن
+- دسترسی HTTPS خروجی از سرور Moodle به `panel.spotplayer.ir` و `app.spotplayer.ir` (یا دامنه ریبرندینگ شما)
+
+### نصب
+
+1. فایل ZIP آخرین نسخه را از صفحه [Releases](https://github.com/imanirad73/moodle-mod_spotplayer/releases) دریافت کنید.
+2. با حساب مدیر سایت به *مدیریت سایت ← افزونه‌ها ← نصب افزونه‌ها* بروید و فایل ZIP را بارگذاری کنید
+   (یا آن را در مسیر `mod/spotplayer` از پوشه Moodle استخراج کنید؛ در Moodle ۵.۱ به بعد `public/mod/spotplayer`
+   و سپس به *مدیریت سایت ← اعلان‌ها* بروید).
+3. مراحل نصب را تا پایان دنبال کنید.
+
+### تنظیمات
+
+*مدیریت سایت ← افزونه‌ها ← فعالیت‌ها ← اسپات‌پلیر ← تنظیمات*
+
+- **کلید API:** از داشبورد پنل اسپات‌پلیر. با تغییر کلمه عبور پنل یا تمدید کلید، کلید جدید را اینجا وارد کنید.
+- **دامنه ریبرندینگ:** فقط در صورت فعال بودن سرویس ریبرندینگ، مثلاً `app.example.com`.
+- **لایسنس‌های تستی:** فقط برای آزمایش؛ هر لایسنس تستی جایگزین قبلی می‌شود و پس از یک هفته حذف می‌شود. پیش از استفاده دانشجویان غیرفعال کنید.
+- **نام لایسنس** و **متن واترمارک:** قالب‌هایی با متغیرهای `{firstname}`، `{lastname}`، `{fullname}`، `{email}`، `{username}`، `{idnumber}`، `{phone1}`، `{phone2}` و `{profile_field_SHORTNAME}`. متن واترمارک باید یکتا باشد؛ شماره موبایل تأییدشده پیشنهاد می‌شود.
+
+سایر تنظیمات لایسنس (تعداد دستگاه، روزهای پخش آفلاین، مکان و ظاهر واترمارک) از تنظیمات پیش‌فرض لایسنس در پنل اسپات‌پلیر گرفته می‌شود.
+
+### تغییر یا لغو لایسنس‌ها
+
+لغو ثبت‌نام دانشجو، حذف فعالیت یا حذف درس، **لایسنس اسپات‌پلیر دانشجو را تغییر نمی‌دهد**؛ اسپات‌پلیر امکانی
+برای لغو لایسنس از طریق API ندارد و لایسنس در برنامه‌های اسپات‌پلیر همچنان کار می‌کند. برای تغییر یا غیرفعال
+کردن لایسنس، آن را با لینکی که کنارش در فهرست لایسنس‌های فعالیت یا در
+*مدیریت سایت ← افزونه‌ها ← فعالیت‌ها ← اسپات‌پلیر ← لایسنس‌های اسپات‌پلیر* نمایش داده می‌شود، در پنل اسپات‌پلیر
+باز کنید. این لینک به ورود به پنل اسپات‌پلیر نیاز دارد.
+
+### پشتیبانی
+
+مشکلات و پیشنهادها را در [بخش Issues](https://github.com/imanirad73/moodle-mod_spotplayer/issues) ثبت کنید.
+برای گزارش مشکلات امنیتی، به‌جای ثبت عمومی، به airid73@gmail.com ایمیل بزنید.
+این افزونه توسط اسپات‌پلیر توسعه داده نشده است؛ برای پرسش درباره حساب، دوره‌ها یا برنامه‌های اسپات‌پلیر با پشتیبانی اسپات‌پلیر تماس بگیرید.
+
+</div>

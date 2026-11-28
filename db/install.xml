@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="mod/spotplayer/db" VERSION="20261128" COMMENT="XMLDB file for Moodle mod_spotplayer"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
+>
+  <TABLES>
+    <TABLE NAME="spotplayer" COMMENT="SpotPlayer activity instances. Each instance is linked to one SpotPlayer course.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="course" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Moodle course id"/>
+        <FIELD NAME="name" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="intro" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="introformat" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="spcourseid" TYPE="char" LENGTH="24" NOTNULL="true" SEQUENCE="false" COMMENT="SpotPlayer course id (24 hex characters)"/>
+        <FIELD NAME="accesslimit" TYPE="char" LENGTH="255" NOTNULL="true" DEFAULT="0-" SEQUENCE="false" COMMENT="SpotPlayer data.limit value sent when a licence is created, e.g. 0- for all content"/>
+        <FIELD NAME="webplayer" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="Show the SpotPlayer web player on the activity page"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="course" TYPE="foreign" FIELDS="course" REFTABLE="course" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="spcourseid" UNIQUE="false" FIELDS="spcourseid"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="spotplayer_license" COMMENT="SpotPlayer licences issued to users. At most one licence per user and SpotPlayer course, independent of the activity that issued it.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="spcourseid" TYPE="char" LENGTH="24" NOTNULL="true" SEQUENCE="false" COMMENT="SpotPlayer course id"/>
+        <FIELD NAME="spotplayerid" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Activity instance that issued the licence; null if that activity was deleted or the licence was imported"/>
+        <FIELD NAME="licenseid" TYPE="char" LENGTH="24" NOTNULL="false" SEQUENCE="false" COMMENT="SpotPlayer licence _id"/>
+        <FIELD NAME="licensekey" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="SpotPlayer licence key"/>
+        <FIELD NAME="licenseurl" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="SpotPlayer licence url path"/>
+        <FIELD NAME="name" TYPE="char" LENGTH="255" NOTNULL="true" DEFAULT="" SEQUENCE="false" COMMENT="Licence name sent to SpotPlayer"/>
+        <FIELD NAME="watermark" TYPE="char" LENGTH="255" NOTNULL="true" DEFAULT="" SEQUENCE="false" COMMENT="Watermark text sent to SpotPlayer"/>
+        <FIELD NAME="test" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 if created as a SpotPlayer test licence"/>
+        <FIELD NAME="status" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="0 pending, 1 issued, 2 failed"/>
+        <FIELD NAME="lasterror" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Last error message returned by SpotPlayer"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+        <KEY NAME="spotplayerid" TYPE="foreign" FIELDS="spotplayerid" REFTABLE="spotplayer" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="userid-spcourseid" UNIQUE="true" FIELDS="userid, spcourseid"/>
+        <INDEX NAME="spcourseid" UNIQUE="false" FIELDS="spcourseid"/>
+      </INDEXES>
+    </TABLE>
+  </TABLES>
+</XMLDB>
