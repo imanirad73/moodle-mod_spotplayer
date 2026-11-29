@@ -1,0 +1,128 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_spotplayer/license_panel
+
+    The licence panel of a student on the activity page.
+
+    Context variables required for this template:
+    * cmid - Course module id
+    * issued - The licence exists
+    * failed - The last attempt to create the licence failed
+    * pending - A licence request did not finish
+    * canrequest - The student can request the licence now
+    * watermarkfieldname - Name of the profile field used as watermark
+    * watermarkvalue - Watermark text
+    * actionurl - URL the request form posts to
+    * sesskey - Session key
+    * lasterror - Last error message
+    * intro - Text above the request button
+    * nowatermark - Message shown when the watermark field is empty
+    * licensekey - Licence key (issued only)
+    * test - Test licence (issued only)
+    * webplayer - Show the web player (issued only)
+    * spcourseid - SpotPlayer course id (issued only)
+    * appsurl - Script listing the SpotPlayer apps (issued only)
+    * playerscript - SpotPlayer web player script (issued only)
+    * cookieurl - Cookie sync URL of this site (issued only)
+
+    Example context (json):
+    {
+        "cmid": 12,
+        "issued": true,
+        "failed": false,
+        "pending": false,
+        "canrequest": false,
+        "watermarkfieldname": "Email address",
+        "watermarkvalue": "student@example.com",
+        "actionurl": "https://example.com/mod/spotplayer/view.php?id=12",
+        "sesskey": "abc123",
+        "lasterror": "",
+        "intro": "Your Email address (student@example.com) will be shown as a watermark.",
+        "nowatermark": "",
+        "licensekey": "00015dcab540796f5d4d48a6570fb7bb74943c36c5e588c0267f9476ff7fe848",
+        "test": false,
+        "webplayer": true,
+        "spcourseid": "5d2ee35bcddc092a304ae5eb",
+        "appsurl": "https://app.spotplayer.ir/player/?f=js&l=5dcab540796f5d4d48a6570f",
+        "playerscript": "https://app.spotplayer.ir/assets/js/app-api.js",
+        "cookieurl": "https://example.com/mod/spotplayer/x.php"
+    }
+}}
+<div class="mod_spotplayer-panel" id="mod_spotplayer-panel-{{uniqid}}" data-region="mod_spotplayer-panel">
+    <div class="alert alert-warning" role="note">{{#str}} watermarkwarning, mod_spotplayer {{/str}}</div>
+
+    {{^issued}}
+        {{#failed}}
+            <div class="alert alert-danger" role="alert">
+                {{#str}} licensefailed, mod_spotplayer {{/str}}
+                {{#lasterror}}<div class="mt-2"><small>{{lasterror}}</small></div>{{/lasterror}}
+            </div>
+        {{/failed}}
+        {{#pending}}
+            <div class="alert alert-info" role="status">{{#str}} licensepending, mod_spotplayer {{/str}}</div>
+        {{/pending}}
+        {{#canrequest}}
+            <p>{{intro}}</p>
+            <form method="post" action="{{actionurl}}">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <input type="hidden" name="action" value="getlicense">
+                <button type="submit" class="btn btn-primary">
+                    {{#failed}}{{#str}} tryagain, mod_spotplayer {{/str}}{{/failed}}
+                    {{^failed}}{{#str}} getlicense, mod_spotplayer {{/str}}{{/failed}}
+                </button>
+            </form>
+        {{/canrequest}}
+        {{^canrequest}}
+            <div class="alert alert-danger" role="alert">{{nowatermark}}</div>
+        {{/canrequest}}
+    {{/issued}}
+
+    {{#issued}}
+        {{#test}}
+            <div class="alert alert-info" role="note">{{#str}} testlicense, mod_spotplayer {{/str}}</div>
+        {{/test}}
+
+        <section class="mb-4" aria-labelledby="mod_spotplayer-app-{{uniqid}}">
+            <h3 class="h5" id="mod_spotplayer-app-{{uniqid}}">{{#str}} app_heading, mod_spotplayer {{/str}}</h3>
+            <p>{{#str}} app_intro, mod_spotplayer {{/str}}</p>
+
+            <h4 class="h6">{{#str}} app_download, mod_spotplayer {{/str}}</h4>
+            <ul class="list-unstyled d-flex flex-wrap mod_spotplayer-apps" data-region="apps" data-src="{{appsurl}}"></ul>
+
+            <h4 class="h6"><label for="mod_spotplayer-key-{{uniqid}}">{{#str}} licensekey, mod_spotplayer {{/str}}</label></h4>
+            <textarea class="form-control mb-2" id="mod_spotplayer-key-{{uniqid}}" rows="3" dir="ltr" readonly>{{licensekey}}</textarea>
+            <button type="button" class="btn btn-secondary" data-action="copytoclipboard"
+                data-clipboard-target="#mod_spotplayer-key-{{uniqid}}"
+                data-clipboard-success-message="{{#str}} licensekeycopied, mod_spotplayer {{/str}}">
+                {{#str}} copylicensekey, mod_spotplayer {{/str}}
+            </button>
+        </section>
+
+        {{#webplayer}}
+            <section class="mb-4" aria-labelledby="mod_spotplayer-web-{{uniqid}}" data-region="webplayer"
+                data-script="{{playerscript}}" data-cookieurl="{{cookieurl}}"
+                data-key="{{licensekey}}" data-course="{{spcourseid}}">
+                <h3 class="h5" id="mod_spotplayer-web-{{uniqid}}">{{#str}} webplayer_heading, mod_spotplayer {{/str}}</h3>
+                <p>{{#str}} webplayer_warning, mod_spotplayer {{/str}}</p>
+                <button type="button" class="btn btn-primary" data-action="openplayer">{{#str}} webplayer_open, mod_spotplayer {{/str}}</button>
+                <div class="alert alert-danger mt-2" role="alert" data-region="playererror" hidden></div>
+                <div class="mt-3 mod_spotplayer-player" data-region="player"></div>
+            </section>
+        {{/webplayer}}
+    {{/issued}}
+</div>

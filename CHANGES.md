@@ -11,5 +11,8 @@ All notable changes to this plugin are documented in this file.
 - SpotPlayer API client for creating, editing and reading licences.
 - Licence issuing: at most one licence per user and SpotPlayer course, with checks for an empty or
   already used watermark, and a log event when a licence is created.
+- Student page: request the licence, copy the licence key, download links for the SpotPlayer apps and
+  the SpotPlayer web player (opened on request, as it uses one of the licence devices).
+- Cookie sync URL for the SpotPlayer web player.
 - SpotPlayer logo as the activity icon, shown in its own colours.
 - Privacy API provider, English and Persian language strings.

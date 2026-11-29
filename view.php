@@ -44,12 +44,38 @@ $event->trigger();
 $completion = new completion_info($course);
 $completion->set_module_viewed($cm);
 
-$PAGE->set_url('/mod/spotplayer/view.php', ['id' => $cm->id]);
+$pageurl = new moodle_url('/mod/spotplayer/view.php', ['id' => $cm->id]);
+$PAGE->set_url($pageurl);
 $PAGE->set_title(format_string($spotplayer->name));
 $PAGE->set_heading(format_string($course->fullname));
 
+$cangetlicense = has_capability('mod/spotplayer:getlicense', $context) && !isguestuser();
+$manager = new \mod_spotplayer\local\license_manager();
+
+// Request the licence of the current user.
+if ($cangetlicense && optional_param('action', '', PARAM_ALPHA) === 'getlicense' && data_submitted() && confirm_sesskey()) {
+    $spotplayer->cmid = $cm->id;
+    try {
+        $manager->issue($spotplayer, $USER->id);
+        redirect($pageurl, get_string('licensecreated', 'mod_spotplayer'), null, \core\output\notification::NOTIFY_SUCCESS);
+    } catch (moodle_exception $e) {
+        // The message can contain text returned by SpotPlayer; notifications are not escaped.
+        redirect($pageurl, s($e->getMessage()), null, \core\output\notification::NOTIFY_ERROR);
+    }
+}
+
 echo $OUTPUT->header();
 
-// The student licence panel and the teacher licence report are added here.
+if ($cangetlicense) {
+    $licence = $manager->get_license($USER->id, $spotplayer->spcourseid);
+    $panel = new \mod_spotplayer\output\license_panel($spotplayer, $cm, $USER->id, $licence);
+    echo $OUTPUT->render($panel);
+    $PAGE->requires->js_call_amd('mod_spotplayer/license_panel', 'init');
+    $PAGE->requires->js_amd_inline("require(['core/copy_to_clipboard']);");
+} else if (!has_capability('mod/spotplayer:viewlicenses', $context)) {
+    echo $OUTPUT->notification(get_string('cannotgetlicense', 'mod_spotplayer'), \core\output\notification::NOTIFY_INFO);
+}
+
+// The teacher licence report is added here.
 
 echo $OUTPUT->footer();
