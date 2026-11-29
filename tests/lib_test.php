@@ -46,6 +46,10 @@ final class lib_test extends \advanced_testcase {
         $this->assertSame('1-5', $record->accesslimit);
         $this->assertEquals(1, $record->webplayer);
         $this->assertSame('email', $record->watermarkfield);
+        $this->assertEquals(0, $record->devicelimits);
+        $this->assertEquals(2, $record->devall);
+        $this->assertEquals(1, $record->devweb);
+        $this->assertEquals(0, $record->devlinux);
     }
 
     /**

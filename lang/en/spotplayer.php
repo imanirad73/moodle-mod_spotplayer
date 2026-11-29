@@ -35,6 +35,20 @@ $string['app_heading'] = 'Watch in the SpotPlayer app';
 $string['app_intro'] = 'Install the SpotPlayer app for your device. Open it, choose to add a new course, paste the licence key below, choose where to store the videos and confirm.';
 $string['cannotgetlicense'] = 'You cannot get a licence in this activity.';
 $string['copylicensekey'] = 'Copy licence key';
+$string['devall'] = 'All devices';
+$string['devandroid'] = 'Android';
+$string['devicelimits'] = 'Set device limits';
+$string['devicelimits_help'] = 'How many devices each student can activate their licence on. If not set, the default licence settings of your SpotPlayer panel apply.
+
+*All devices* is the total and takes precedence over the limits per platform. For example, with All devices 2, Windows 1 and Web player 1, a student can use one Windows computer and one browser.
+
+The Linux app and the web player cannot block screen recording. The limits apply to licences created after the change; edit existing licences in the SpotPlayer panel.';
+$string['devicesheading'] = 'Devices';
+$string['devios'] = 'iOS';
+$string['devlinux'] = 'Linux';
+$string['devmacos'] = 'macOS';
+$string['devweb'] = 'Web player';
+$string['devwindows'] = 'Windows';
 $string['domain'] = 'Rebranding domain';
 $string['domain_desc'] = 'Only if the SpotPlayer rebranding service is active on your account: the domain configured there, for example <code>app.example.com</code>. Leave empty to use SpotPlayer\'s own domain.';
 $string['error_accesslimit'] = 'Enter numbers and ranges separated by commas, for example 0- or 1,4-6,10-.';
@@ -42,11 +56,13 @@ $string['error_api'] = 'SpotPlayer returned an error: {$a}';
 $string['error_apiconnection'] = 'Could not connect to SpotPlayer. Please try again later.';
 $string['error_apinotconfigured'] = 'The SpotPlayer API key is not set. Ask the site administrator to enter it in the SpotPlayer settings.';
 $string['error_apiresponse'] = 'SpotPlayer returned an unexpected response. Please try again later. If this keeps happening, check the API key in the SpotPlayer settings.';
+$string['error_devicelimit'] = 'Enter a whole number from {$a->min} to {$a->max}.';
 $string['error_duplicatewatermark'] = 'Your licence cannot be created because its watermark text is already used by another user\'s licence for this SpotPlayer course. Please contact the site administrator.';
 $string['error_emptywatermark'] = 'Your licence cannot be created because the profile field used for the video watermark is empty. Please complete your profile or contact your teacher.';
 $string['error_invalidlicenseid'] = 'A SpotPlayer licence ID is 24 characters long and contains only the digits 0-9 and the letters a-f.';
 $string['error_locktimeout'] = 'Your licence is being created in another window. Please wait a moment and reload this page.';
 $string['error_spcourseid'] = 'A SpotPlayer course ID is 24 characters long and contains only the digits 0-9 and the letters a-f. Copy it with the "Copy ID" button on the courses page of the SpotPlayer panel.';
+$string['error_webdevice'] = 'The web player is shown in this activity, so allow at least one web player device.';
 $string['eventcoursemoduleinstancelistviewed'] = 'SpotPlayer activity list viewed';
 $string['eventcoursemoduleviewed'] = 'SpotPlayer activity viewed';
 $string['eventlicensecreated'] = 'SpotPlayer licence created';

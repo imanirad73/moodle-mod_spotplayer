@@ -36,6 +36,20 @@ class mod_spotplayer_mod_form extends moodleform_mod {
     /** Pattern for a SpotPlayer access limit, e.g. 0-, 1-5 or 1,4-6,10-. */
     public const ACCESSLIMIT_PATTERN = '/^\d+(-\d*)?(,\d+(-\d*)?)*$/';
 
+    /** @var int[] Device limit fields and their defaults; devall is the total over all kinds. */
+    public const DEVICE_DEFAULTS = [
+        'devall' => 2,
+        'devwindows' => 1,
+        'devmacos' => 1,
+        'devlinux' => 0,
+        'devandroid' => 1,
+        'devios' => 1,
+        'devweb' => 1,
+    ];
+
+    /** @var int Highest device limit SpotPlayer accepts. */
+    public const DEVICE_MAX = 99;
+
     /**
      * Define the form elements.
      */
@@ -83,6 +97,17 @@ class mod_spotplayer_mod_form extends moodleform_mod {
             get_string('revokeinfo_desc', 'spotplayer')
         );
 
+        $mform->addElement('header', 'devicesheading', get_string('devicesheading', 'spotplayer'));
+        $mform->addElement('advcheckbox', 'devicelimits', get_string('devicelimits', 'spotplayer'));
+        $mform->setDefault('devicelimits', 0);
+        $mform->addHelpButton('devicelimits', 'devicelimits', 'spotplayer');
+        foreach (self::DEVICE_DEFAULTS as $field => $default) {
+            $mform->addElement('text', $field, get_string($field, 'spotplayer'), ['size' => '3', 'dir' => 'ltr']);
+            $mform->setType($field, PARAM_INT);
+            $mform->setDefault($field, $default);
+            $mform->hideIf($field, 'devicelimits', 'notchecked');
+        }
+
         $this->standard_coursemodule_elements();
         $this->add_action_buttons();
     }
@@ -95,13 +120,37 @@ class mod_spotplayer_mod_form extends moodleform_mod {
      * @return array Errors keyed by element name.
      */
     public function validation($data, $files) {
-        $errors = parent::validation($data, $files);
+        return array_merge(parent::validation($data, $files), self::validate_spotplayer_fields($data));
+    }
+
+    /**
+     * Validate the SpotPlayer fields of the form.
+     *
+     * @param array $data Submitted data.
+     * @return array Errors keyed by element name.
+     */
+    public static function validate_spotplayer_fields(array $data): array {
+        $errors = [];
 
         if (!preg_match(self::COURSEID_PATTERN, trim($data['spcourseid'] ?? ''))) {
             $errors['spcourseid'] = get_string('error_spcourseid', 'spotplayer');
         }
         if (!preg_match(self::ACCESSLIMIT_PATTERN, trim($data['accesslimit'] ?? ''))) {
             $errors['accesslimit'] = get_string('error_accesslimit', 'spotplayer');
+        }
+
+        if (!empty($data['devicelimits'])) {
+            foreach (array_keys(self::DEVICE_DEFAULTS) as $field) {
+                $min = $field === 'devall' ? 1 : 0;
+                $value = (int) ($data[$field] ?? -1);
+                if ($value < $min || $value > self::DEVICE_MAX) {
+                    $range = (object) ['min' => $min, 'max' => self::DEVICE_MAX];
+                    $errors[$field] = get_string('error_devicelimit', 'spotplayer', $range);
+                }
+            }
+            if (!empty($data['webplayer']) && empty($errors['devweb']) && (int) $data['devweb'] === 0) {
+                $errors['devweb'] = get_string('error_webdevice', 'spotplayer');
+            }
         }
 
         return $errors;

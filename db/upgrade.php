@@ -44,5 +44,27 @@ function xmldb_spotplayer_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026112900, 'spotplayer');
     }
 
+    if ($oldversion < 2026113000) {
+        // Optional per-activity device limits sent with new licences (SpotPlayer device.p0 to p6).
+        $table = new xmldb_table('spotplayer');
+        $fields = [
+            new xmldb_field('devicelimits', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0', 'watermarkfield'),
+            new xmldb_field('devall', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '2', 'devicelimits'),
+            new xmldb_field('devwindows', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '1', 'devall'),
+            new xmldb_field('devmacos', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '1', 'devwindows'),
+            new xmldb_field('devlinux', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '0', 'devmacos'),
+            new xmldb_field('devandroid', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '1', 'devlinux'),
+            new xmldb_field('devios', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '1', 'devandroid'),
+            new xmldb_field('devweb', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '1', 'devios'),
+        ];
+        foreach ($fields as $field) {
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+
+        upgrade_mod_savepoint(true, 2026113000, 'spotplayer');
+    }
+
     return true;
 }

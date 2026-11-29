@@ -44,6 +44,17 @@ class license_manager {
     /** @var string[] User profile fields an activity can use as the watermark text; the first is the default. */
     public const WATERMARK_FIELDS = ['email', 'phone2', 'phone1'];
 
+    /** @var string[] SpotPlayer device limit keys and the activity fields that hold them; p0 is the total. */
+    public const DEVICE_FIELDS = [
+        'p0' => 'devall',
+        'p1' => 'devwindows',
+        'p2' => 'devmacos',
+        'p3' => 'devlinux',
+        'p4' => 'devandroid',
+        'p5' => 'devios',
+        'p6' => 'devweb',
+    ];
+
     /** @var string[] User fields available as template placeholders. */
     private const USER_FIELDS = ['firstname', 'lastname', 'email', 'username', 'idnumber', 'phone1', 'phone2'];
 
@@ -213,6 +224,13 @@ class license_manager {
             'data' => ['limit' => [$spcourseid => (string) $spotplayer->accesslimit]],
             'watermark' => ['texts' => [['text' => $watermark]]],
         ];
+        // Without limits in the activity, SpotPlayer applies the defaults of the panel.
+        if (!empty($spotplayer->devicelimits)) {
+            $request['device'] = [];
+            foreach (self::DEVICE_FIELDS as $key => $field) {
+                $request['device'][$key] = (int) $spotplayer->$field;
+            }
+        }
 
         try {
             $response = $this->get_client()->create_license($request);

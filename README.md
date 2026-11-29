@@ -65,8 +65,9 @@ Then visit *Site administration → Notifications*.
 Placeholders for the licence name: `{firstname}`, `{lastname}`, `{fullname}`, `{email}`, `{username}`,
 `{idnumber}`, `{phone1}`, `{phone2}` and `{profile_field_SHORTNAME}` for a custom profile field.
 
-The watermark is chosen in each activity (see *Usage*). Other licence settings (number of devices, offline days, watermark position and style) come from the
-default licence settings of your SpotPlayer panel.
+The watermark and, optionally, the device limits are set in each activity (see *Usage*). Other licence
+settings (offline days, watermark position and style), and the device limits when an activity does not
+set them, come from the default licence settings of your SpotPlayer panel.
 
 ## Usage
 
@@ -76,6 +77,10 @@ default licence settings of your SpotPlayer panel.
 2. In Moodle, add a *SpotPlayer* activity to the course and paste the ID into *SpotPlayer course ID*.
 3. Choose the *Watermark*: the profile field shown on the student's videos.
 4. Optionally set the *Access limit* (default `0-`, all content) and whether to show the web player.
+5. Optionally set the *Device limits*: how many devices, in total and per platform (Windows, macOS,
+   Linux, Android, iOS, web player), each student can activate the licence on. Without them, the
+   defaults of your SpotPlayer panel apply. If the web player is shown, allow at least one web player
+   device, and set *All devices* high enough for the app and the browser together.
 
 **Choosing the watermark.** The watermark lets you trace a leaked copy of a video to the student, so it
 must be a value the student cannot fake. The value is fixed when the licence is created.
@@ -89,7 +94,9 @@ must be a value the student cannot fake. The value is fixed when the licence is 
 
 SpotPlayer rejects a licence whose watermark text is already used by another licence of the same
 SpotPlayer course. If a student already has a licence for the SpotPlayer course from another activity,
-that licence is shown, and the watermark setting of the second activity does not change it.
+that licence is shown, and the watermark and device settings of the second activity do not change it.
+Watermark and device settings apply to licences created after they are saved; to change an existing
+licence, open it in the SpotPlayer panel.
 
 **Student**
 
@@ -223,9 +230,13 @@ License, or (at your option) any later version. See [LICENSE](LICENSE).
 - **آدرس ایمیل** (پیش‌فرض و توصیه‌شده): مودل کاربران را با آن شناسایی می‌کند و به طور پیش‌فرض ایمیل جدید فقط پس از تأیید کاربر اعمال می‌شود.
 - **تلفن همراه** یا **تلفن**: فقط وقتی توصیه می‌شود که کاربر نتواند شماره را آزادانه تغییر دهد؛ برای مثال وقتی روش ورود سایت کاربران را با شماره موبایل شناسایی می‌کند، یا آن فیلد در *مدیریت سایت ← افزونه‌ها ← احراز هویت* (قفل کردن فیلدهای کاربر) قفل شده است. در غیر این صورت کاربر می‌تواند پیش از دریافت لایسنس، شماره اشتباه یا شماره شخص دیگری را وارد کند.
 
-اگر دانشجو از فعالیت دیگری برای همان دوره اسپات‌پلیر لایسنس داشته باشد، همان لایسنس نمایش داده می‌شود و تنظیم واترمارک فعالیت دوم آن را تغییر نمی‌دهد.
+اگر دانشجو از فعالیت دیگری برای همان دوره اسپات‌پلیر لایسنس داشته باشد، همان لایسنس نمایش داده می‌شود و تنظیمات واترمارک و دستگاه فعالیت دوم آن را تغییر نمی‌دهد. این تنظیمات روی لایسنس‌هایی اعمال می‌شوند که پس از ذخیره ساخته می‌شوند؛ برای تغییر لایسنس موجود، آن را در پنل اسپات‌پلیر باز کنید.
 
-سایر تنظیمات لایسنس (تعداد دستگاه، روزهای پخش آفلاین، مکان و ظاهر واترمارک) از تنظیمات پیش‌فرض لایسنس در پنل اسپات‌پلیر گرفته می‌شود.
+### دستگاه‌ها
+
+در تنظیمات هر فعالیت می‌توانید تعیین کنید هر دانشجو لایسنس را روی چند دستگاه فعال کند: سقف کل و سقف هر سیستم‌عامل (ویندوز، مک، لینوکس، اندروید، آی‌اواس و پخش‌کننده وب). اگر تعیین نشود، پیش‌فرض پنل اسپات‌پلیر اعمال می‌شود. اگر پخش‌کننده وب نمایش داده می‌شود، دست‌کم یک دستگاه وب مجاز کنید و «همه دستگاه‌ها» را آن‌قدر بگذارید که برنامه و مرورگر هر دو جا شوند.
+
+سایر تنظیمات لایسنس (روزهای پخش آفلاین، مکان و ظاهر واترمارک، و محدودیت دستگاه وقتی فعالیت آن را تعیین نکرده) از تنظیمات پیش‌فرض لایسنس در پنل اسپات‌پلیر گرفته می‌شود.
 
 ### تغییر یا لغو لایسنس‌ها
 

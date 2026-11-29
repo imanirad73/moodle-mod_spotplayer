@@ -6,7 +6,7 @@ All notable changes to this plugin are documented in this file.
 
 ### Added
 - Activity linked to one SpotPlayer course, with an access limit, a choice of watermark (email address,
-  mobile phone or phone) and a web player option.
+  mobile phone or phone), optional device limits and a web player option.
 - Site settings for the SpotPlayer API key, rebranding domain, test licences and the licence name template.
 - SpotPlayer API client for creating, editing and reading licences.
 - Licence issuing: at most one licence per user and SpotPlayer course, with checks for an empty or

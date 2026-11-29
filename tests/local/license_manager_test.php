@@ -298,6 +298,43 @@ final class license_manager_test extends \advanced_testcase {
         $this->assertEquals(1, $licence->test);
     }
 
+    public function test_issue_sends_device_limits_of_activity(): void {
+        $instance = $this->getDataGenerator()->create_module('spotplayer', [
+            'course' => $this->course->id,
+            'spcourseid' => '5d2ee35bcddc092a304ae5ec',
+            'devicelimits' => 1,
+            'devall' => 3,
+            'devwindows' => 1,
+            'devmacos' => 0,
+            'devlinux' => 0,
+            'devandroid' => 2,
+            'devios' => 1,
+            'devweb' => 1,
+        ]);
+
+        $client = $this->client_double();
+        $client->expects($this->once())->method('create_license')
+            ->with($this->callback(function (array $licence) {
+                $this->assertSame(
+                    ['p0' => 3, 'p1' => 1, 'p2' => 0, 'p3' => 0, 'p4' => 2, 'p5' => 1, 'p6' => 1],
+                    $licence['device']
+                );
+                return true;
+            }))
+            ->willReturn($this->created_response());
+
+        (new license_manager($client))->issue($instance, $this->student->id);
+    }
+
+    public function test_issue_without_device_limits_uses_panel_defaults(): void {
+        $client = $this->client_double();
+        $client->expects($this->once())->method('create_license')
+            ->with($this->callback(fn(array $licence) => !array_key_exists('device', $licence)))
+            ->willReturn($this->created_response());
+
+        (new license_manager($client))->issue($this->instance, $this->student->id);
+    }
+
     public function test_get_license(): void {
         $manager = new license_manager($this->client_double());
         $this->assertNull($manager->get_license($this->student->id, self::SPCOURSE));
