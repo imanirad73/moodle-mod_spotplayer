@@ -32,6 +32,8 @@ personal watermark, without leaving Moodle.
 - A SpotPlayer account with at least one course, and its API key
 - Outgoing HTTPS from the Moodle server to `panel.spotplayer.ir` and `app.spotplayer.ir`
   (or your SpotPlayer rebranding domain)
+- Moodle cron running, for creating licences in bulk and for sending a changed access limit to existing
+  licences
 
 ## Installation
 
@@ -108,7 +110,12 @@ licence, open it in the SpotPlayer panel.
 Teachers see, below the activity, how many students have a licence and a list of the students with the
 status of their licence, the watermark text and a link to the licence in the SpotPlayer panel. The list
 can be downloaded (CSV, Excel and other formats). Teachers with *Manage SpotPlayer licences* can create
-the licence of a student, or try again after a failed attempt. Teachers never see licence keys.
+the licence of a student, try again after a failed attempt, or create the licences of all students who do
+not have one yet; the bulk creation runs in the background and asks for confirmation first, as every
+licence uses credit of your SpotPlayer account. Teachers never see licence keys.
+
+When the *Access limit* of an activity is changed, the licences issued by that activity are updated in
+SpotPlayer in the background.
 
 **Site licence list (administrators)**
 
@@ -116,6 +123,11 @@ the licence of a student, or try again after a failed attempt. Teachers never se
 of the site with their course and activity, whether the user is still enrolled, and a link to the
 SpotPlayer panel. Use *Show only licences of users no longer enrolled* to find licences you may want to
 change or disable in the panel.
+
+*Import an existing licence*, on the same page, records a licence that already exists in your
+SpotPlayer account (for example one created in the panel or by another website) as the licence of a
+user, so that it is shown to them in Moodle. Enter the user, the SpotPlayer licence ID and the SpotPlayer
+course ID; the licence key is read from SpotPlayer.
 
 ## Changing or revoking licences
 
@@ -219,6 +231,7 @@ License, or (at your option) any later version. See [LICENSE](LICENSE).
 - PHP نسخه ۸.۱ یا بالاتر (طبق نیاز نسخه Moodle شما)
 - حساب اسپات‌پلیر با دست‌کم یک دوره و کلید API آن
 - دسترسی HTTPS خروجی از سرور Moodle به `panel.spotplayer.ir` و `app.spotplayer.ir` (یا دامنه ریبرندینگ شما)
+- اجرای cron مودل، برای ساخت گروهی لایسنس و ارسال حد دسترسی تغییرکرده به لایسنس‌های موجود
 
 ### نصب
 
@@ -254,9 +267,11 @@ License, or (at your option) any later version. See [LICENSE](LICENSE).
 
 ### فهرست لایسنس‌ها
 
-استاد زیر فعالیت، تعداد دانشجویان دارای لایسنس و فهرست دانشجویان را با وضعیت لایسنس، متن واترمارک و لینک لایسنس در پنل اسپات‌پلیر می‌بیند و می‌تواند آن را دانلود کند (CSV، اکسل و قالب‌های دیگر). استادی که اجازه «مدیریت لایسنس‌ها» را دارد، می‌تواند برای دانشجو لایسنس بسازد یا پس از خطا دوباره تلاش کند. کلید لایسنس هرگز به استاد نمایش داده نمی‌شود.
+استاد زیر فعالیت، تعداد دانشجویان دارای لایسنس و فهرست دانشجویان را با وضعیت لایسنس، متن واترمارک و لینک لایسنس در پنل اسپات‌پلیر می‌بیند و می‌تواند آن را دانلود کند (CSV، اکسل و قالب‌های دیگر). استادی که اجازه «مدیریت لایسنس‌ها» را دارد، می‌تواند برای دانشجو لایسنس بسازد یا پس از خطا دوباره تلاش کند، یا برای همه دانشجویان بدون لایسنس یکجا لایسنس بسازد؛ ساخت گروهی در پس‌زمینه انجام می‌شود و چون هر لایسنس از اعتبار حساب اسپات‌پلیر کم می‌کند، ابتدا تأیید می‌خواهد. کلید لایسنس هرگز به استاد نمایش داده نمی‌شود. با تغییر «حد دسترسی» یک فعالیت، لایسنس‌هایی که آن فعالیت صادر کرده در پس‌زمینه در اسپات‌پلیر به‌روز می‌شوند.
 
 مدیر سایت در *مدیریت سایت ← افزونه‌ها ← فعالیت‌ها ← اسپات‌پلیر ← لایسنس‌های اسپات‌پلیر* همه لایسنس‌های سایت را با درس و فعالیت، وضعیت ثبت‌نام کاربر و لینک پنل اسپات‌پلیر می‌بیند. با گزینه «فقط لایسنس‌های کاربرانی که دیگر ثبت‌نام ندارند» می‌توانید لایسنس‌هایی را که شاید بخواهید در پنل تغییر دهید یا غیرفعال کنید پیدا کنید.
+
+با «وارد کردن لایسنس موجود» در همان صفحه، می‌توانید لایسنسی را که از قبل در حساب اسپات‌پلیر شما وجود دارد (مثلاً ساخته‌شده در پنل یا یک وب‌سایت دیگر) با وارد کردن کاربر، شناسه لایسنس و شناسه دوره اسپات‌پلیر، به عنوان لایسنس آن کاربر ثبت کنید تا در مودل به او نمایش داده شود.
 
 ### تغییر یا لغو لایسنس‌ها
 

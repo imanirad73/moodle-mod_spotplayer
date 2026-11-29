@@ -335,6 +335,75 @@ final class license_manager_test extends \advanced_testcase {
         (new license_manager($client))->issue($this->instance, $this->student->id);
     }
 
+    public function test_import_existing_licence(): void {
+        global $DB;
+
+        $client = $this->client_double();
+        $client->expects($this->once())->method('get_license')->with(self::LICENSEID)->willReturn([
+            '_id' => self::LICENSEID,
+            'key' => '0001imported',
+            'name' => 'Ali Rezaei',
+            'course' => [self::SPCOURSE, '5d2ee35bcddc092a304ae5ec'],
+            'test' => false,
+            'watermark' => ['texts' => [['text' => '09121112266']]],
+        ]);
+
+        $licence = (new license_manager($client))->import($this->student->id, strtoupper(self::LICENSEID), self::SPCOURSE);
+
+        $this->assertEquals(license_manager::STATUS_ISSUED, $licence->status);
+        $this->assertSame(self::LICENSEID, $licence->licenseid);
+        $this->assertSame('0001imported', $licence->licensekey);
+        $this->assertSame('09121112266', $licence->watermark);
+        $this->assertSame('Ali Rezaei', $licence->name);
+        $this->assertNull($licence->spotplayerid);
+        $this->assertEquals(1, $DB->count_records('spotplayer_license'));
+    }
+
+    public function test_import_rejects_licence_of_another_course(): void {
+        $client = $this->client_double();
+        $client->method('get_license')->willReturn([
+            '_id' => self::LICENSEID, 'key' => 'k', 'course' => ['5d2ee35bcddc092a304ae5ec'],
+        ]);
+
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('error_importcourse', 'mod_spotplayer'));
+        (new license_manager($client))->import($this->student->id, self::LICENSEID, self::SPCOURSE);
+    }
+
+    public function test_import_rejects_user_with_issued_licence(): void {
+        /** @var \mod_spotplayer_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('mod_spotplayer');
+        $generator->create_license(['userid' => $this->student->id, 'spcourseid' => self::SPCOURSE]);
+        $client = $this->client_double();
+        $client->expects($this->never())->method('get_license');
+
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('error_importexists', 'mod_spotplayer'));
+        (new license_manager($client))->import($this->student->id, self::LICENSEID, self::SPCOURSE);
+    }
+
+    public function test_import_replaces_failed_record_and_rejects_licence_used_by_another_user(): void {
+        global $DB;
+        /** @var \mod_spotplayer_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('mod_spotplayer');
+        $failed = $generator->create_license([
+            'userid' => $this->student->id, 'spcourseid' => self::SPCOURSE, 'licenseid' => null,
+            'status' => license_manager::STATUS_FAILED,
+        ]);
+        $client = $this->client_double();
+        $client->method('get_license')->willReturn(['_id' => self::LICENSEID, 'key' => 'k', 'name' => 'x']);
+        $manager = new license_manager($client);
+
+        $licence = $manager->import($this->student->id, self::LICENSEID, self::SPCOURSE);
+        $this->assertEquals($failed->id, $licence->id);
+        $this->assertEquals(1, $DB->count_records('spotplayer_license'));
+
+        $other = $this->getDataGenerator()->create_user();
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('error_importused', 'mod_spotplayer'));
+        $manager->import($other->id, self::LICENSEID, self::SPCOURSE);
+    }
+
     public function test_get_license(): void {
         $manager = new license_manager($this->client_double());
         $this->assertNull($manager->get_license($this->student->id, self::SPCOURSE));

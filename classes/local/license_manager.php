@@ -145,6 +145,63 @@ class license_manager {
     }
 
     /**
+     * Record an existing SpotPlayer licence as the licence of a user, e.g. one created in the panel.
+     *
+     * The licence is read from SpotPlayer to get its key. It must not already belong to another user here, and
+     * the user must not already have an issued licence for the SpotPlayer course. A failed or unfinished
+     * record of the user is replaced.
+     *
+     * @param int $userid User id.
+     * @param string $licenseid SpotPlayer licence id.
+     * @param string $spcourseid SpotPlayer course id the licence is recorded for.
+     * @return \stdClass The licence record.
+     * @throws \moodle_exception If the licence cannot be imported.
+     */
+    public function import(int $userid, string $licenseid, string $spcourseid): \stdClass {
+        global $DB;
+
+        $licenseid = client::clean_id($licenseid);
+        $spcourseid = \core_text::strtolower(trim($spcourseid));
+        $existing = $this->get_license($userid, $spcourseid);
+        if ($existing && $existing->status == self::STATUS_ISSUED) {
+            throw new \moodle_exception('error_importexists', 'mod_spotplayer');
+        }
+        $select = 'licenseid = :licenseid AND NOT (userid = :userid AND spcourseid = :spcourseid)';
+        $params = ['licenseid' => $licenseid, 'userid' => $userid, 'spcourseid' => $spcourseid];
+        if ($DB->record_exists_select('spotplayer_license', $select, $params)) {
+            throw new \moodle_exception('error_importused', 'mod_spotplayer');
+        }
+
+        $response = $this->get_client()->get_license($licenseid);
+        if (($response['_id'] ?? '') !== $licenseid || empty($response['key'])) {
+            throw new api_exception('error_apiresponse', null, 'Licence read without matching _id or key');
+        }
+        $courses = $response['course'] ?? null;
+        if (is_array($courses) && !in_array($spcourseid, array_map('strtolower', $courses), true)) {
+            throw new \moodle_exception('error_importcourse', 'mod_spotplayer');
+        }
+
+        $now = time();
+        $record = $existing ?: (object) ['userid' => $userid, 'spcourseid' => $spcourseid, 'timecreated' => $now];
+        $record->spotplayerid = null;
+        $record->licenseid = $licenseid;
+        $record->licensekey = (string) $response['key'];
+        $record->licenseurl = isset($response['url']) ? (string) $response['url'] : null;
+        $record->name = \core_text::substr(trim((string) ($response['name'] ?? '')), 0, 255);
+        $record->watermark = \core_text::substr(trim((string) ($response['watermark']['texts'][0]['text'] ?? '')), 0, 255);
+        $record->test = empty($response['test']) ? 0 : 1;
+        $record->status = self::STATUS_ISSUED;
+        $record->lasterror = null;
+        $record->timemodified = $now;
+        if (empty($record->id)) {
+            $record->id = $DB->insert_record('spotplayer_license', $record);
+        } else {
+            $DB->update_record('spotplayer_license', $record);
+        }
+        return $DB->get_record('spotplayer_license', ['id' => $record->id], '*', MUST_EXIST);
+    }
+
+    /**
      * Link to a licence in the SpotPlayer panel, where it can be edited or disabled.
      *
      * @param string $licenseid SpotPlayer licence id.

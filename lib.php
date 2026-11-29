@@ -89,7 +89,17 @@ function spotplayer_update_instance(stdClass $data, $mform = null) {
     $data->accesslimit = trim($data->accesslimit);
     $data->timemodified = time();
 
-    return $DB->update_record('spotplayer', $data);
+    $oldlimit = $DB->get_field('spotplayer', 'accesslimit', ['id' => $data->id], MUST_EXIST);
+    $DB->update_record('spotplayer', $data);
+
+    // Send a changed access limit to the licences this activity issued.
+    if ($oldlimit !== $data->accesslimit) {
+        $task = new \mod_spotplayer\task\update_access_limit();
+        $task->set_custom_data(['spotplayerid' => (int) $data->id]);
+        \core\task\manager::queue_adhoc_task($task, true);
+    }
+
+    return true;
 }
 
 /**

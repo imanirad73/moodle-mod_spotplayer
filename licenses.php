@@ -38,6 +38,18 @@ if ($download !== '') {
     die();
 }
 
+// Record an existing SpotPlayer licence for a user.
+$importform = new \mod_spotplayer\form\import_license($pageurl);
+if ($data = $importform->get_data()) {
+    try {
+        (new \mod_spotplayer\local\license_manager())->import((int) $data->userid, $data->licenseid, $data->spcourseid);
+        redirect($pageurl, get_string('importdone', 'mod_spotplayer'), null, \core\output\notification::NOTIFY_SUCCESS);
+    } catch (moodle_exception $e) {
+        // The message can contain text returned by SpotPlayer; notifications are not escaped.
+        redirect($pageurl, s($e->getMessage()), null, \core\output\notification::NOTIFY_ERROR);
+    }
+}
+
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('sitelicenses', 'mod_spotplayer'));
 echo $OUTPUT->notification(get_string('revokeinfo_site_desc', 'mod_spotplayer'), \core\output\notification::NOTIFY_INFO);
@@ -47,5 +59,7 @@ $filterlabel = get_string($notenrolled ? 'filter_all' : 'filter_notenrolled', 'm
 echo html_writer::div(html_writer::link($filterurl, $filterlabel, ['class' => 'btn btn-secondary']), 'mb-3');
 
 $table->out(50, false);
+
+$importform->display();
 
 echo $OUTPUT->footer();

@@ -17,5 +17,8 @@ All notable changes to this plugin are documented in this file.
 - Teacher licence list in the activity: summary, status per student, link to the SpotPlayer panel,
   download, and creating or retrying the licence of a student.
 - Site licence list for administrators, with a filter for users no longer enrolled.
+- Bulk creation of the missing licences of an activity, in the background, after confirmation.
+- A changed access limit is sent to the licences issued by the activity, in the background.
+- Import of an existing SpotPlayer licence as the licence of a user.
 - SpotPlayer logo as the activity icon, shown in its own colours.
 - Privacy API provider, English and Persian language strings.

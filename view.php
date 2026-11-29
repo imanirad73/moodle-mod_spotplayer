@@ -78,6 +78,27 @@ if ($canmanagelicenses && $action === 'issuefor' && data_submitted() && confirm_
     }
 }
 
+// Create the licences of all students without one, in the background, after confirmation.
+if ($canmanagelicenses && $action === 'bulkissueconfirm' && data_submitted() && confirm_sesskey()) {
+    $task = new \mod_spotplayer\task\issue_licenses();
+    $task->set_custom_data(['cmid' => $cm->id]);
+    $task->set_userid($USER->id);
+    \core\task\manager::queue_adhoc_task($task, true);
+    redirect($pageurl, get_string('bulkissue_queued', 'mod_spotplayer'), null, \core\output\notification::NOTIFY_SUCCESS);
+}
+if ($canmanagelicenses && $action === 'bulkissue') {
+    $summary = \mod_spotplayer\table\activity_licenses::summary($spotplayer, $context);
+    echo $OUTPUT->header();
+    $confirmurl = new moodle_url($pageurl, ['action' => 'bulkissueconfirm']);
+    echo $OUTPUT->confirm(
+        get_string('bulkissue_confirm', 'mod_spotplayer', $summary['none'] + $summary['failed']),
+        new single_button($confirmurl, get_string('bulkissue', 'mod_spotplayer'), 'post', single_button::BUTTON_PRIMARY),
+        $pageurl
+    );
+    echo $OUTPUT->footer();
+    die();
+}
+
 $event = \mod_spotplayer\event\course_module_viewed::create([
     'objectid' => $spotplayer->id,
     'context' => $context,
@@ -114,6 +135,15 @@ if ($canviewlicenses) {
             ['label' => get_string('summary_none', 'mod_spotplayer'), 'value' => $summary['none']],
             ['label' => get_string('summary_failed', 'mod_spotplayer'), 'value' => $summary['failed']],
         ]]);
+        if (\mod_spotplayer\task\issue_licenses::is_queued($cm->id)) {
+            echo $OUTPUT->notification(get_string('bulkissue_running', 'mod_spotplayer'), \core\output\notification::NOTIFY_INFO);
+        } else if ($canmanagelicenses && $summary['none'] + $summary['failed'] > 0) {
+            $bulkurl = new moodle_url($pageurl, ['action' => 'bulkissue']);
+            echo html_writer::div(
+                html_writer::link($bulkurl, get_string('bulkissue', 'mod_spotplayer'), ['class' => 'btn btn-secondary']),
+                'mb-3'
+            );
+        }
         $table = new \mod_spotplayer\table\activity_licenses($spotplayer, $context, $canmanagelicenses);
         $table->define_baseurl($pageurl);
         $table->out(50, false);
