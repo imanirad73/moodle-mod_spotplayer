@@ -29,7 +29,7 @@ admin_externalpage_setup('mod_spotplayer_licenses');
 
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('sitelicenses', 'mod_spotplayer'));
-echo $OUTPUT->notification(get_string('revokeinfo_desc', 'mod_spotplayer'), \core\output\notification::NOTIFY_INFO);
+echo $OUTPUT->notification(get_string('revokeinfo_site_desc', 'mod_spotplayer'), \core\output\notification::NOTIFY_INFO);
 
 // The licence report with links to the SpotPlayer panel is added here.
 

@@ -43,7 +43,7 @@ if ($ADMIN->fulltree) {
     $settings->add(new admin_setting_heading(
         'mod_spotplayer/revokeinfo',
         get_string('revokeinfo', 'mod_spotplayer'),
-        get_string('revokeinfo_desc', 'mod_spotplayer')
+        get_string('revokeinfo_site_desc', 'mod_spotplayer')
     ));
 
     $settings->add(new admin_setting_heading(

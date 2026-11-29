@@ -142,7 +142,12 @@ const setupWebPlayer = (section) => {
             await player.Open(section.dataset.key, section.dataset.course);
             button.hidden = true;
         } catch (error) {
-            errorBox.textContent = await getString('webplayer_error', 'mod_spotplayer');
+            // Errors raised by the player carry SpotPlayer's message, e.g. when all devices are in use.
+            const lines = [await getString('webplayer_error', 'mod_spotplayer')];
+            if (error && error.message) {
+                lines.push(await getString('webplayer_error_detail', 'mod_spotplayer', String(error.message)));
+            }
+            errorBox.textContent = lines.join(' ');
             errorBox.hidden = false;
             button.disabled = false;
         }
