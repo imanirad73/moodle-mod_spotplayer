@@ -103,6 +103,20 @@ licence, open it in the SpotPlayer panel.
 1. Open the activity and request the licence.
 2. Copy the licence key into the SpotPlayer app, or watch in the web player if it is enabled.
 
+**Licence list (teachers)**
+
+Teachers see, below the activity, how many students have a licence and a list of the students with the
+status of their licence, the watermark text and a link to the licence in the SpotPlayer panel. The list
+can be downloaded (CSV, Excel and other formats). Teachers with *Manage SpotPlayer licences* can create
+the licence of a student, or try again after a failed attempt. Teachers never see licence keys.
+
+**Site licence list (administrators)**
+
+*Site administration → Plugins → Activity modules → SpotPlayer → SpotPlayer licences* lists all licences
+of the site with their course and activity, whether the user is still enrolled, and a link to the
+SpotPlayer panel. Use *Show only licences of users no longer enrolled* to find licences you may want to
+change or disable in the panel.
+
 ## Changing or revoking licences
 
 Unenrolling a student, deleting the activity or deleting the course **does not change the student's
@@ -237,6 +251,12 @@ License, or (at your option) any later version. See [LICENSE](LICENSE).
 در تنظیمات هر فعالیت می‌توانید تعیین کنید هر دانشجو لایسنس را روی چند دستگاه فعال کند: سقف کل و سقف هر سیستم‌عامل (ویندوز، مک، لینوکس، اندروید، آی‌اواس و پخش‌کننده وب). اگر تعیین نشود، پیش‌فرض پنل اسپات‌پلیر اعمال می‌شود. اگر پخش‌کننده وب نمایش داده می‌شود، دست‌کم یک دستگاه وب مجاز کنید و «همه دستگاه‌ها» را آن‌قدر بگذارید که برنامه و مرورگر هر دو جا شوند.
 
 سایر تنظیمات لایسنس (روزهای پخش آفلاین، مکان و ظاهر واترمارک، و محدودیت دستگاه وقتی فعالیت آن را تعیین نکرده) از تنظیمات پیش‌فرض لایسنس در پنل اسپات‌پلیر گرفته می‌شود.
+
+### فهرست لایسنس‌ها
+
+استاد زیر فعالیت، تعداد دانشجویان دارای لایسنس و فهرست دانشجویان را با وضعیت لایسنس، متن واترمارک و لینک لایسنس در پنل اسپات‌پلیر می‌بیند و می‌تواند آن را دانلود کند (CSV، اکسل و قالب‌های دیگر). استادی که اجازه «مدیریت لایسنس‌ها» را دارد، می‌تواند برای دانشجو لایسنس بسازد یا پس از خطا دوباره تلاش کند. کلید لایسنس هرگز به استاد نمایش داده نمی‌شود.
+
+مدیر سایت در *مدیریت سایت ← افزونه‌ها ← فعالیت‌ها ← اسپات‌پلیر ← لایسنس‌های اسپات‌پلیر* همه لایسنس‌های سایت را با درس و فعالیت، وضعیت ثبت‌نام کاربر و لینک پنل اسپات‌پلیر می‌بیند. با گزینه «فقط لایسنس‌های کاربرانی که دیگر ثبت‌نام ندارند» می‌توانید لایسنس‌هایی را که شاید بخواهید در پنل تغییر دهید یا غیرفعال کنید پیدا کنید.
 
 ### تغییر یا لغو لایسنس‌ها
 

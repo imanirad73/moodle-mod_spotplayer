@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Shows a SpotPlayer activity.
+ * Shows a SpotPlayer activity: the licence of a student, the licences of the students for teachers.
  *
  * @package    mod_spotplayer
  * @copyright  2026 Ali Imanirad <airid73@gmail.com> {@link https://imanirad.ir}
@@ -28,10 +28,55 @@ $id = required_param('id', PARAM_INT);
 
 [$course, $cm] = get_course_and_cm_from_cmid($id, 'spotplayer');
 $spotplayer = $DB->get_record('spotplayer', ['id' => $cm->instance], '*', MUST_EXIST);
+$spotplayer->cmid = $cm->id;
 
 require_login($course, true, $cm);
 $context = context_module::instance($cm->id);
 require_capability('mod/spotplayer:view', $context);
+
+$pageurl = new moodle_url('/mod/spotplayer/view.php', ['id' => $cm->id]);
+$PAGE->set_url($pageurl);
+$PAGE->set_title(format_string($spotplayer->name));
+$PAGE->set_heading(format_string($course->fullname));
+
+$cangetlicense = has_capability('mod/spotplayer:getlicense', $context) && !isguestuser();
+$canviewlicenses = has_capability('mod/spotplayer:viewlicenses', $context);
+$canmanagelicenses = $canviewlicenses && has_capability('mod/spotplayer:managelicenses', $context);
+$manager = new \mod_spotplayer\local\license_manager();
+$action = optional_param('action', '', PARAM_ALPHA);
+
+// Download the licence list.
+$download = $canviewlicenses ? optional_param('download', '', PARAM_ALPHA) : '';
+if ($download !== '') {
+    $table = new \mod_spotplayer\table\activity_licenses($spotplayer, $context, false, $download);
+    $table->define_baseurl($pageurl);
+    $table->out(0, false);
+    die();
+}
+
+// Request the licence of the current user.
+if ($cangetlicense && $action === 'getlicense' && data_submitted() && confirm_sesskey()) {
+    try {
+        $manager->issue($spotplayer, $USER->id);
+        redirect($pageurl, get_string('licensecreated', 'mod_spotplayer'), null, \core\output\notification::NOTIFY_SUCCESS);
+    } catch (moodle_exception $e) {
+        // The message can contain text returned by SpotPlayer; notifications are not escaped.
+        redirect($pageurl, s($e->getMessage()), null, \core\output\notification::NOTIFY_ERROR);
+    }
+}
+
+// Create the licence of a student.
+if ($canmanagelicenses && $action === 'issuefor' && data_submitted() && confirm_sesskey()) {
+    $userid = required_param('userid', PARAM_INT);
+    try {
+        $manager->issue_for($spotplayer, $context, $userid);
+        $name = fullname(core_user::get_user($userid, '*', MUST_EXIST));
+        $message = s(get_string('licensecreatedfor', 'mod_spotplayer', $name));
+        redirect($pageurl, $message, null, \core\output\notification::NOTIFY_SUCCESS);
+    } catch (moodle_exception $e) {
+        redirect($pageurl, s($e->getMessage()), null, \core\output\notification::NOTIFY_ERROR);
+    }
+}
 
 $event = \mod_spotplayer\event\course_module_viewed::create([
     'objectid' => $spotplayer->id,
@@ -44,26 +89,6 @@ $event->trigger();
 $completion = new completion_info($course);
 $completion->set_module_viewed($cm);
 
-$pageurl = new moodle_url('/mod/spotplayer/view.php', ['id' => $cm->id]);
-$PAGE->set_url($pageurl);
-$PAGE->set_title(format_string($spotplayer->name));
-$PAGE->set_heading(format_string($course->fullname));
-
-$cangetlicense = has_capability('mod/spotplayer:getlicense', $context) && !isguestuser();
-$manager = new \mod_spotplayer\local\license_manager();
-
-// Request the licence of the current user.
-if ($cangetlicense && optional_param('action', '', PARAM_ALPHA) === 'getlicense' && data_submitted() && confirm_sesskey()) {
-    $spotplayer->cmid = $cm->id;
-    try {
-        $manager->issue($spotplayer, $USER->id);
-        redirect($pageurl, get_string('licensecreated', 'mod_spotplayer'), null, \core\output\notification::NOTIFY_SUCCESS);
-    } catch (moodle_exception $e) {
-        // The message can contain text returned by SpotPlayer; notifications are not escaped.
-        redirect($pageurl, s($e->getMessage()), null, \core\output\notification::NOTIFY_ERROR);
-    }
-}
-
 echo $OUTPUT->header();
 
 if ($cangetlicense) {
@@ -72,10 +97,28 @@ if ($cangetlicense) {
     echo $OUTPUT->render($panel);
     $PAGE->requires->js_call_amd('mod_spotplayer/license_panel', 'init');
     $PAGE->requires->js_amd_inline("require(['core/copy_to_clipboard']);");
-} else if (!has_capability('mod/spotplayer:viewlicenses', $context)) {
+} else if (!$canviewlicenses) {
     echo $OUTPUT->notification(get_string('cannotgetlicense', 'mod_spotplayer'), \core\output\notification::NOTIFY_INFO);
 }
 
-// The teacher licence report is added here.
+// Licences of the students, for teachers.
+if ($canviewlicenses) {
+    echo $OUTPUT->heading(get_string('licenses', 'mod_spotplayer'), 3);
+    $summary = \mod_spotplayer\table\activity_licenses::summary($spotplayer, $context);
+    if ($summary['students'] === 0) {
+        echo $OUTPUT->notification(get_string('nostudents', 'mod_spotplayer'), \core\output\notification::NOTIFY_INFO);
+    } else {
+        echo $OUTPUT->render_from_template('mod_spotplayer/summary', ['items' => [
+            ['label' => get_string('summary_students', 'mod_spotplayer'), 'value' => $summary['students']],
+            ['label' => get_string('summary_issued', 'mod_spotplayer'), 'value' => $summary['issued']],
+            ['label' => get_string('summary_none', 'mod_spotplayer'), 'value' => $summary['none']],
+            ['label' => get_string('summary_failed', 'mod_spotplayer'), 'value' => $summary['failed']],
+        ]]);
+        $table = new \mod_spotplayer\table\activity_licenses($spotplayer, $context, $canmanagelicenses);
+        $table->define_baseurl($pageurl);
+        $table->out(50, false);
+    }
+    echo $OUTPUT->notification(get_string('revokeinfo_desc', 'mod_spotplayer'), \core\output\notification::NOTIFY_INFO);
+}
 
 echo $OUTPUT->footer();

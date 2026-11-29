@@ -14,5 +14,8 @@ All notable changes to this plugin are documented in this file.
 - Student page: request the licence, copy the licence key, download links for the SpotPlayer apps and
   the SpotPlayer web player (opened on request, as it uses one of the licence devices).
 - Cookie sync URL for the SpotPlayer web player.
+- Teacher licence list in the activity: summary, status per student, link to the SpotPlayer panel,
+  download, and creating or retrying the licence of a student.
+- Site licence list for administrators, with a filter for users no longer enrolled.
 - SpotPlayer logo as the activity icon, shown in its own colours.
 - Privacy API provider, English and Persian language strings.

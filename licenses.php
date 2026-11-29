@@ -25,12 +25,27 @@
 require(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
 
-admin_externalpage_setup('mod_spotplayer_licenses');
+$notenrolled = optional_param('notenrolled', 0, PARAM_BOOL);
+$download = optional_param('download', '', PARAM_ALPHA);
+
+$pageurl = new moodle_url('/mod/spotplayer/licenses.php', $notenrolled ? ['notenrolled' => 1] : []);
+admin_externalpage_setup('mod_spotplayer_licenses', '', null, $pageurl);
+
+$table = new \mod_spotplayer\table\site_licenses((bool) $notenrolled, $download);
+$table->define_baseurl($pageurl);
+if ($download !== '') {
+    $table->out(0, false);
+    die();
+}
 
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('sitelicenses', 'mod_spotplayer'));
 echo $OUTPUT->notification(get_string('revokeinfo_site_desc', 'mod_spotplayer'), \core\output\notification::NOTIFY_INFO);
 
-// The licence report with links to the SpotPlayer panel is added here.
+$filterurl = new moodle_url('/mod/spotplayer/licenses.php', $notenrolled ? [] : ['notenrolled' => 1]);
+$filterlabel = get_string($notenrolled ? 'filter_all' : 'filter_notenrolled', 'mod_spotplayer');
+echo html_writer::div(html_writer::link($filterurl, $filterlabel, ['class' => 'btn btn-secondary']), 'mb-3');
+
+$table->out(50, false);
 
 echo $OUTPUT->footer();

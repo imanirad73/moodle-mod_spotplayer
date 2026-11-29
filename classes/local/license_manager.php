@@ -126,6 +126,35 @@ class license_manager {
     }
 
     /**
+     * Issue a licence to another user, for example by a teacher.
+     *
+     * The user must be actively enrolled and allowed to get a licence in the activity. Checking that the
+     * current user may manage licences is the caller's responsibility.
+     *
+     * @param \stdClass $spotplayer Activity instance record with cmid.
+     * @param \context_module $context Activity context.
+     * @param int $userid The user who gets the licence.
+     * @return \stdClass The licence record.
+     * @throws \moodle_exception If the user cannot get a licence in this activity.
+     */
+    public function issue_for(\stdClass $spotplayer, \context_module $context, int $userid): \stdClass {
+        if (!is_enrolled($context, $userid, 'mod/spotplayer:getlicense', true)) {
+            throw new \moodle_exception('error_noteligible', 'mod_spotplayer');
+        }
+        return $this->issue($spotplayer, $userid);
+    }
+
+    /**
+     * Link to a licence in the SpotPlayer panel, where it can be edited or disabled.
+     *
+     * @param string $licenseid SpotPlayer licence id.
+     * @return string
+     */
+    public static function panel_url(string $licenseid): string {
+        return client::LICENSE_URL . client::clean_id($licenseid);
+    }
+
+    /**
      * Replace the placeholders of a template with values from a user's profile.
      *
      * Unknown placeholders become empty, and runs of white space become one space.
