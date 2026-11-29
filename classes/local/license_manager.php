@@ -41,6 +41,9 @@ class license_manager {
     /** @var int Seconds to wait for the lock of another request issuing the same licence. */
     private const LOCK_TIMEOUT = 15;
 
+    /** @var string[] User profile fields an activity can use as the watermark text; the first is the default. */
+    public const WATERMARK_FIELDS = ['email', 'phone2', 'phone1'];
+
     /** @var string[] User fields available as template placeholders. */
     private const USER_FIELDS = ['firstname', 'lastname', 'email', 'username', 'idnumber', 'phone1', 'phone2'];
 
@@ -140,6 +143,22 @@ class license_manager {
     }
 
     /**
+     * The watermark text of a user: the value of the profile field chosen in the activity.
+     *
+     * @param string $field One of WATERMARK_FIELDS.
+     * @param int $userid User id.
+     * @return string The trimmed value, at most 255 characters; empty if the field is empty.
+     * @throws \coding_exception If the field is not allowed.
+     */
+    public static function watermark_text(string $field, int $userid): string {
+        if (!in_array($field, self::WATERMARK_FIELDS, true)) {
+            throw new \coding_exception('Invalid watermark field: ' . $field);
+        }
+        $user = \core_user::get_user($userid, 'id, ' . $field, MUST_EXIST);
+        return \core_text::substr(trim((string) $user->$field), 0, 255);
+    }
+
+    /**
      * Create the licence in SpotPlayer and save it. The caller holds the lock.
      *
      * @param \stdClass $spotplayer Activity instance record.
@@ -152,7 +171,7 @@ class license_manager {
         global $DB;
 
         $name = self::render_template((string) get_config('mod_spotplayer', 'nametemplate'), $userid);
-        $watermark = self::render_template((string) get_config('mod_spotplayer', 'watermarktemplate'), $userid);
+        $watermark = self::watermark_text($spotplayer->watermarkfield ?? self::WATERMARK_FIELDS[0], $userid);
         if ($watermark === '') {
             throw new \moodle_exception('error_emptywatermark', 'mod_spotplayer');
         }

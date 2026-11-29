@@ -17,8 +17,9 @@ personal watermark, without leaving Moodle.
   (Windows, macOS, Android, iOS) and, optionally, watch in the SpotPlayer web player on the same page.
 - One licence per student and SpotPlayer course: a student never gets a second licence for the same
   SpotPlayer course, even if it is used in several activities or courses.
-- The licence name and the watermark text are built from the student's profile (for example a verified
-  mobile number) using templates set by the administrator.
+- The watermark shows the student's email address (default), mobile phone or phone number, chosen in
+  each activity. The licence name is built from the student's profile with a template set by the
+  administrator.
 - Per-activity access limit: which items of the SpotPlayer course the licence can open.
 - Teachers see which students have a licence; administrators see all licences on the site. Every licence
   links to its page in the SpotPlayer panel.
@@ -60,15 +61,11 @@ Then visit *Site administration → Notifications*.
 | Rebranding domain | Only if the SpotPlayer rebranding service is active: your domain, for example `app.example.com`. |
 | Test licences | Create SpotPlayer test licences instead of real ones. Each test licence replaces the previous one, and SpotPlayer deletes them after a week. Turn it off before students use the activity. |
 | Licence name | Template for the licence name shown in the SpotPlayer panel. Default: `{firstname} {lastname}`. |
-| Watermark text | Template for the watermark shown on the videos. Default: `{phone2}` (mobile phone). |
 
-Placeholders for the templates: `{firstname}`, `{lastname}`, `{fullname}`, `{email}`, `{username}`,
+Placeholders for the licence name: `{firstname}`, `{lastname}`, `{fullname}`, `{email}`, `{username}`,
 `{idnumber}`, `{phone1}`, `{phone2}` and `{profile_field_SHORTNAME}` for a custom profile field.
-The watermark text must identify the student and be unique: SpotPlayer rejects a licence whose
-watermark text is already used by another licence of the same course. A verified mobile number is
-recommended.
 
-Other license settings (number of devices, offline days, watermark position and style) come from the
+The watermark is chosen in each activity (see *Usage*). Other licence settings (number of devices, offline days, watermark position and style) come from the
 default licence settings of your SpotPlayer panel.
 
 ## Usage
@@ -77,7 +74,22 @@ default licence settings of your SpotPlayer panel.
 
 1. In the SpotPlayer panel, open *Courses* and copy the ID of the course with the *Copy ID* button.
 2. In Moodle, add a *SpotPlayer* activity to the course and paste the ID into *SpotPlayer course ID*.
-3. Optionally set the *Access limit* (default `0-`, all content) and whether to show the web player.
+3. Choose the *Watermark*: the profile field shown on the student's videos.
+4. Optionally set the *Access limit* (default `0-`, all content) and whether to show the web player.
+
+**Choosing the watermark.** The watermark lets you trace a leaked copy of a video to the student, so it
+must be a value the student cannot fake. The value is fixed when the licence is created.
+
+- *Email address* (default, recommended): Moodle identifies users by it, and by default a new email
+  address only takes effect after the user confirms it.
+- *Mobile phone* or *Phone*: recommended only if users cannot change the number freely, for example when
+  your sign-in method identifies users by their mobile number, or when the field is locked in the
+  authentication settings (*Site administration → Plugins → Authentication*, *Lock user fields*).
+  Otherwise a user can enter a wrong number, or someone else's, before getting the licence.
+
+SpotPlayer rejects a licence whose watermark text is already used by another licence of the same
+SpotPlayer course. If a student already has a licence for the SpotPlayer course from another activity,
+that licence is shown, and the watermark setting of the second activity does not change it.
 
 **Student**
 
@@ -174,7 +186,7 @@ License, or (at your option) any later version. See [LICENSE](LICENSE).
 - افزودن فعالیت *اسپات‌پلیر* به درس و اتصال آن به یک دوره در پنل اسپات‌پلیر.
 - دریافت لایسنس توسط دانشجو از صفحه فعالیت، نمایش کلید لایسنس برای برنامه‌های اسپات‌پلیر و در صورت فعال بودن، پخش‌کننده وب در همان صفحه.
 - برای هر دانشجو و هر دوره اسپات‌پلیر فقط یک لایسنس، حتی اگر دوره در چند فعالیت یا درس استفاده شده باشد.
-- ساخت نام لایسنس و متن واترمارک از پروفایل دانشجو (مثلاً شماره موبایل تأییدشده) با قالبی که مدیر تعیین می‌کند.
+- نمایش آدرس ایمیل (پیش‌فرض)، تلفن همراه یا تلفن دانشجو به عنوان واترمارک، به انتخاب استاد در هر فعالیت. نام لایسنس با قالبی که مدیر تعیین می‌کند از پروفایل دانشجو ساخته می‌شود.
 - حد دسترسی برای هر فعالیت: کدام محتواهای دوره اسپات‌پلیر با لایسنس باز می‌شوند.
 - فهرست لایسنس‌ها برای استاد و مدیر سایت، با لینک هر لایسنس به صفحه آن در پنل اسپات‌پلیر.
 - رابط انگلیسی و فارسی با پشتیبانی کامل از راست‌به‌چپ.
@@ -201,7 +213,16 @@ License, or (at your option) any later version. See [LICENSE](LICENSE).
 - **کلید API:** از داشبورد پنل اسپات‌پلیر. با تغییر کلمه عبور پنل یا تمدید کلید، کلید جدید را اینجا وارد کنید.
 - **دامنه ریبرندینگ:** فقط در صورت فعال بودن سرویس ریبرندینگ، مثلاً `app.example.com`.
 - **لایسنس‌های تستی:** فقط برای آزمایش؛ هر لایسنس تستی جایگزین قبلی می‌شود و پس از یک هفته حذف می‌شود. پیش از استفاده دانشجویان غیرفعال کنید.
-- **نام لایسنس** و **متن واترمارک:** قالب‌هایی با متغیرهای `{firstname}`، `{lastname}`، `{fullname}`، `{email}`، `{username}`، `{idnumber}`، `{phone1}`، `{phone2}` و `{profile_field_SHORTNAME}`. متن واترمارک باید یکتا باشد؛ شماره موبایل تأییدشده پیشنهاد می‌شود.
+- **نام لایسنس:** قالبی با متغیرهای `{firstname}`، `{lastname}`، `{fullname}`، `{email}`، `{username}`، `{idnumber}`، `{phone1}`، `{phone2}` و `{profile_field_SHORTNAME}`.
+
+### واترمارک
+
+واترمارک در تنظیمات هر فعالیت انتخاب می‌شود و هنگام ساخت لایسنس ثابت می‌ماند. چون هدف آن ردیابی نسخه منتشرشده است، باید مقداری باشد که دانشجو نتواند آن را جعل کند:
+
+- **آدرس ایمیل** (پیش‌فرض و توصیه‌شده): مودل کاربران را با آن شناسایی می‌کند و به طور پیش‌فرض ایمیل جدید فقط پس از تأیید کاربر اعمال می‌شود.
+- **تلفن همراه** یا **تلفن**: فقط وقتی توصیه می‌شود که کاربر نتواند شماره را آزادانه تغییر دهد؛ برای مثال وقتی روش ورود سایت کاربران را با شماره موبایل شناسایی می‌کند، یا آن فیلد در *مدیریت سایت ← افزونه‌ها ← احراز هویت* (قفل کردن فیلدهای کاربر) قفل شده است. در غیر این صورت کاربر می‌تواند پیش از دریافت لایسنس، شماره اشتباه یا شماره شخص دیگری را وارد کند.
+
+اگر دانشجو از فعالیت دیگری برای همان دوره اسپات‌پلیر لایسنس داشته باشد، همان لایسنس نمایش داده می‌شود و تنظیم واترمارک فعالیت دوم آن را تغییر نمی‌دهد.
 
 سایر تنظیمات لایسنس (تعداد دستگاه، روزهای پخش آفلاین، مکان و ظاهر واترمارک) از تنظیمات پیش‌فرض لایسنس در پنل اسپات‌پلیر گرفته می‌شود.
 

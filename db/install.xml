@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="mod/spotplayer/db" VERSION="20261128" COMMENT="XMLDB file for Moodle mod_spotplayer"
+<XMLDB PATH="mod/spotplayer/db" VERSION="20261129" COMMENT="XMLDB file for Moodle mod_spotplayer"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
 >
@@ -13,6 +13,7 @@
         <FIELD NAME="introformat" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="spcourseid" TYPE="char" LENGTH="24" NOTNULL="true" SEQUENCE="false" COMMENT="SpotPlayer course id (24 hex characters)"/>
         <FIELD NAME="accesslimit" TYPE="char" LENGTH="255" NOTNULL="true" DEFAULT="0-" SEQUENCE="false" COMMENT="SpotPlayer data.limit value sent when a licence is created, e.g. 0- for all content"/>
+        <FIELD NAME="watermarkfield" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="email" SEQUENCE="false" COMMENT="User profile field used as the watermark text: email, phone1 or phone2"/>
         <FIELD NAME="webplayer" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="Show the SpotPlayer web player on the activity page"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>

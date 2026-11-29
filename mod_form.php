@@ -64,6 +64,14 @@ class mod_spotplayer_mod_form extends moodleform_mod {
         $mform->addRule('accesslimit', null, 'required', null, 'client');
         $mform->addHelpButton('accesslimit', 'accesslimit', 'spotplayer');
 
+        $fields = [];
+        foreach (\mod_spotplayer\local\license_manager::WATERMARK_FIELDS as $field) {
+            $fields[$field] = get_string('watermarkfield_' . $field, 'spotplayer');
+        }
+        $mform->addElement('select', 'watermarkfield', get_string('watermarkfield', 'spotplayer'), $fields);
+        $mform->setDefault('watermarkfield', 'email');
+        $mform->addHelpButton('watermarkfield', 'watermarkfield', 'spotplayer');
+
         $mform->addElement('advcheckbox', 'webplayer', get_string('webplayer', 'spotplayer'));
         $mform->setDefault('webplayer', 1);
         $mform->addHelpButton('webplayer', 'webplayer', 'spotplayer');

@@ -51,7 +51,6 @@ final class license_manager_test extends \advanced_testcase {
 
         set_config('apikey', 'secret-key', 'mod_spotplayer');
         set_config('nametemplate', '{firstname} {lastname}', 'mod_spotplayer');
-        set_config('watermarktemplate', '{phone2}', 'mod_spotplayer');
 
         $this->course = $this->getDataGenerator()->create_course();
         $this->instance = $this->getDataGenerator()->create_module('spotplayer', [
@@ -61,6 +60,8 @@ final class license_manager_test extends \advanced_testcase {
         $this->student = $this->getDataGenerator()->create_user([
             'firstname' => 'علی',
             'lastname' => 'رضایی',
+            'email' => 'ali@example.com',
+            'phone1' => '02188776655',
             'phone2' => '09121112266',
         ]);
     }
@@ -122,7 +123,7 @@ final class license_manager_test extends \advanced_testcase {
                 'payload' => (string) $this->instance->cmid,
                 'test' => false,
                 'data' => ['limit' => [self::SPCOURSE => '1-5']],
-                'watermark' => ['texts' => [['text' => '09121112266']]],
+                'watermark' => ['texts' => [['text' => 'ali@example.com']]],
             ])
             ->willReturn($this->created_response());
 
@@ -138,7 +139,7 @@ final class license_manager_test extends \advanced_testcase {
         $this->assertEquals(0, $licence->test);
 
         $record = $DB->get_record('spotplayer_license', ['userid' => $this->student->id, 'spcourseid' => self::SPCOURSE]);
-        $this->assertSame('09121112266', $record->watermark);
+        $this->assertSame('ali@example.com', $record->watermark);
         $this->assertSame('علی رضایی', $record->name);
         $this->assertEquals(license_manager::STATUS_ISSUED, $record->status);
 
@@ -176,15 +177,66 @@ final class license_manager_test extends \advanced_testcase {
         $this->assertEquals(1, $DB->count_records('spotplayer_license', ['userid' => $this->student->id]));
     }
 
+    /**
+     * Data for test_issue_uses_watermark_field_of_activity.
+     *
+     * @return array
+     */
+    public static function watermark_field_provider(): array {
+        return [
+            'email' => ['email', 'ali@example.com'],
+            'mobile' => ['phone2', '09121112266'],
+            'phone' => ['phone1', '02188776655'],
+        ];
+    }
+
+    /**
+     * The watermark text comes from the profile field chosen in the activity.
+     *
+     * @dataProvider watermark_field_provider
+     * @param string $field Value of the watermarkfield setting.
+     * @param string $expected Expected watermark text.
+     */
+    public function test_issue_uses_watermark_field_of_activity(string $field, string $expected): void {
+        $instance = $this->getDataGenerator()->create_module('spotplayer', [
+            'course' => $this->course->id,
+            'spcourseid' => '5d2ee35bcddc092a304ae5ec',
+            'watermarkfield' => $field,
+        ]);
+
+        $client = $this->client_double();
+        $client->expects($this->once())->method('create_license')
+            ->with($this->callback(fn(array $licence) => $licence['watermark'] === ['texts' => [['text' => $expected]]]))
+            ->willReturn($this->created_response());
+
+        $licence = (new license_manager($client))->issue($instance, $this->student->id);
+        $this->assertSame($expected, $licence->watermark);
+    }
+
+    public function test_issue_rejects_unknown_watermark_field(): void {
+        $instance = clone $this->instance;
+        $instance->watermarkfield = 'password';
+
+        $client = $this->client_double();
+        $client->expects($this->never())->method('create_license');
+
+        $this->expectException(\coding_exception::class);
+        (new license_manager($client))->issue($instance, $this->student->id);
+    }
+
     public function test_issue_requires_watermark(): void {
         global $DB;
 
-        $user = $this->getDataGenerator()->create_user(['phone2' => '']);
+        $instance = $this->getDataGenerator()->create_module('spotplayer', [
+            'course' => $this->course->id,
+            'watermarkfield' => 'phone2',
+        ]);
+        $user = $this->getDataGenerator()->create_user(['phone2' => '  ']);
         $client = $this->client_double();
         $client->expects($this->never())->method('create_license');
 
         try {
-            (new license_manager($client))->issue($this->instance, $user->id);
+            (new license_manager($client))->issue($instance, $user->id);
             $this->fail('Exception expected');
         } catch (\moodle_exception $e) {
             $this->assertSame('error_emptywatermark', $e->errorcode);
@@ -193,10 +245,10 @@ final class license_manager_test extends \advanced_testcase {
     }
 
     public function test_issue_rejects_watermark_used_in_same_spotplayer_course(): void {
-        $other = $this->getDataGenerator()->create_user(['phone2' => '09121112266']);
+        $other = $this->getDataGenerator()->create_user();
         /** @var \mod_spotplayer_generator $generator */
         $generator = $this->getDataGenerator()->get_plugin_generator('mod_spotplayer');
-        $generator->create_license(['userid' => $other->id, 'spcourseid' => self::SPCOURSE, 'watermark' => '09121112266']);
+        $generator->create_license(['userid' => $other->id, 'spcourseid' => self::SPCOURSE, 'watermark' => 'ali@example.com']);
 
         $client = $this->client_double();
         $client->expects($this->never())->method('create_license');

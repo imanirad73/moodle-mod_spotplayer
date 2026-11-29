@@ -87,14 +87,6 @@ if ($ADMIN->fulltree) {
         '{firstname} {lastname}',
         PARAM_RAW_TRIMMED
     ));
-
-    $settings->add(new admin_setting_configtext(
-        'mod_spotplayer/watermarktemplate',
-        get_string('watermarktemplate', 'mod_spotplayer'),
-        get_string('watermarktemplate_desc', 'mod_spotplayer'),
-        '{phone2}',
-        PARAM_RAW_TRIMMED
-    ));
 }
 
 $ADMIN->add('modspotplayerfolder', $settings);

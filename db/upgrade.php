@@ -32,7 +32,17 @@ function xmldb_spotplayer_upgrade($oldversion) {
     global $DB;
     $dbman = $DB->get_manager();
 
-    // Upgrade steps are added here, newest last.
+    if ($oldversion < 2026112900) {
+        // The watermark text now comes from a profile field chosen in each activity.
+        $table = new xmldb_table('spotplayer');
+        $field = new xmldb_field('watermarkfield', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL, null, 'email', 'accesslimit');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        unset_config('watermarktemplate', 'mod_spotplayer');
+
+        upgrade_mod_savepoint(true, 2026112900, 'spotplayer');
+    }
 
     return true;
 }

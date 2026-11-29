@@ -45,6 +45,7 @@ final class lib_test extends \advanced_testcase {
         $this->assertSame('5d2ee35bcddc092a304ae5eb', $record->spcourseid);
         $this->assertSame('1-5', $record->accesslimit);
         $this->assertEquals(1, $record->webplayer);
+        $this->assertSame('email', $record->watermarkfield);
     }
 
     /**

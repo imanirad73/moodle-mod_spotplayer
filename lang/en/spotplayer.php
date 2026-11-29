@@ -37,7 +37,7 @@ $string['error_apiconnection'] = 'Could not connect to SpotPlayer. Please try ag
 $string['error_apinotconfigured'] = 'The SpotPlayer API key is not set. Ask the site administrator to enter it in the SpotPlayer settings.';
 $string['error_apiresponse'] = 'SpotPlayer returned an unexpected response. Please try again later. If this keeps happening, check the API key in the SpotPlayer settings.';
 $string['error_duplicatewatermark'] = 'Your licence cannot be created because its watermark text is already used by another user\'s licence for this SpotPlayer course. Please contact the site administrator.';
-$string['error_emptywatermark'] = 'Your licence cannot be created because the information used for the video watermark (for example your mobile number) is missing from your profile. Please complete your profile or contact the site administrator.';
+$string['error_emptywatermark'] = 'Your licence cannot be created because the profile field used for the video watermark is empty. Please complete your profile or contact your teacher.';
 $string['error_invalidlicenseid'] = 'A SpotPlayer licence ID is 24 characters long and contains only the digits 0-9 and the letters a-f.';
 $string['error_locktimeout'] = 'Your licence is being created in another window. Please wait a moment and reload this page.';
 $string['error_spcourseid'] = 'A SpotPlayer course ID is 24 characters long and contains only the digits 0-9 and the letters a-f. Copy it with the "Copy ID" button on the courses page of the SpotPlayer panel.';
@@ -45,7 +45,7 @@ $string['eventcoursemoduleinstancelistviewed'] = 'SpotPlayer activity list viewe
 $string['eventcoursemoduleviewed'] = 'SpotPlayer activity viewed';
 $string['eventlicensecreated'] = 'SpotPlayer licence created';
 $string['licenseheading'] = 'New licences';
-$string['licenseheading_desc'] = 'Templates for the licence name and watermark text. Available placeholders: <code>{firstname}</code>, <code>{lastname}</code>, <code>{fullname}</code>, <code>{email}</code>, <code>{username}</code>, <code>{idnumber}</code>, <code>{phone1}</code>, <code>{phone2}</code> and <code>{profile_field_SHORTNAME}</code> for a custom profile field. A licence is not created if the result is empty.';
+$string['licenseheading_desc'] = 'Template for the licence name shown in the SpotPlayer panel. Available placeholders: <code>{firstname}</code>, <code>{lastname}</code>, <code>{fullname}</code>, <code>{email}</code>, <code>{username}</code>, <code>{idnumber}</code>, <code>{phone1}</code>, <code>{phone2}</code> and <code>{profile_field_SHORTNAME}</code> for a custom profile field. The watermark text is chosen in each activity.';
 $string['modulename'] = 'SpotPlayer';
 $string['modulename_help'] = 'The SpotPlayer activity gives each student their own licence for a course protected by SpotPlayer (spotplayer.ir). Students get a licence key for the SpotPlayer apps and, if enabled, can watch the course in the web player on this page. Videos show a watermark with the student\'s details.';
 $string['modulenameplural'] = 'SpotPlayer activities';
@@ -79,7 +79,16 @@ $string['spotplayer:viewlicenses'] = 'View SpotPlayer licences of other users';
 $string['spotplayersettings'] = 'SpotPlayer';
 $string['testmode'] = 'Test licences';
 $string['testmode_desc'] = 'Create SpotPlayer test licences instead of real ones. Each new test licence replaces the previous test licence of your SpotPlayer account, and SpotPlayer deletes test licences after one week. Use only to try the plugin; turn it off before students start using it.';
-$string['watermarktemplate'] = 'Watermark text';
-$string['watermarktemplate_desc'] = 'Text shown as a watermark on the videos. Use a value that identifies the user and is unique, such as a verified mobile number: SpotPlayer rejects a licence whose watermark text is already used by another licence of the same course.';
+$string['watermarkfield'] = 'Watermark';
+$string['watermarkfield_email'] = 'Email address';
+$string['watermarkfield_help'] = 'The profile field shown as a watermark on the student\'s videos, so a leaked copy can be traced to the student. The value is fixed when the licence is created.
+
+Email address is recommended: Moodle identifies users by it, and by default a new email address only takes effect after the user confirms it.
+
+Mobile phone and Phone are not recommended unless users cannot change them freely: for example, when the sign-in method identifies users by that number, or when the field is locked in the authentication settings. Otherwise a user can enter a wrong number, or someone else\'s, before getting the licence, and the watermark no longer identifies them.
+
+If the student already has a licence for this SpotPlayer course from another activity, that licence is shown and this setting does not change it.';
+$string['watermarkfield_phone1'] = 'Phone';
+$string['watermarkfield_phone2'] = 'Mobile phone';
 $string['webplayer'] = 'Show the web player';
 $string['webplayer_help'] = 'Show the SpotPlayer web player on the activity page, so students can watch the course in the browser. Activating the licence in a browser uses one of the licence\'s devices. Students can always use the licence key in the SpotPlayer apps.';
