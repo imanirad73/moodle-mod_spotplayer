@@ -72,6 +72,19 @@ final class lib_test extends \advanced_testcase {
     }
 
     /**
+     * The activity icon is the SpotPlayer logo, shown in its own colours.
+     *
+     * @covers ::spotplayer_is_branded
+     */
+    public function test_is_branded(): void {
+        global $CFG;
+        require_once($CFG->dirroot . '/mod/spotplayer/lib.php');
+
+        $this->assertTrue(spotplayer_is_branded());
+        $this->assertTrue(component_callback('mod_spotplayer', 'is_branded', [], false));
+    }
+
+    /**
      * A user can hold only one licence for a SpotPlayer course.
      *
      * @coversNothing

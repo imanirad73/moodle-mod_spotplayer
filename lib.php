@@ -48,6 +48,15 @@ function spotplayer_supports($feature) {
 }
 
 /**
+ * The activity icon is the SpotPlayer logo, so it is shown in its own colours.
+ *
+ * @return bool
+ */
+function spotplayer_is_branded(): bool {
+    return true;
+}
+
+/**
  * Add a new SpotPlayer activity instance.
  *
  * @param stdClass $data Form data from mod_form.

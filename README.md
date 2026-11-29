@@ -146,7 +146,8 @@ Please report bugs and request features in the
 For security issues, do not open a public issue — email airid73@gmail.com instead.
 
 This plugin is not developed by SpotPlayer. For questions about your SpotPlayer account, courses
-or apps, contact SpotPlayer support.
+or apps, contact SpotPlayer support. The SpotPlayer name and logo, used as the activity icon, belong to
+SpotPlayer.
 
 ## Moodle release support
 
@@ -238,6 +239,6 @@ License, or (at your option) any later version. See [LICENSE](LICENSE).
 
 مشکلات و پیشنهادها را در [بخش Issues](https://github.com/imanirad73/moodle-mod_spotplayer/issues) ثبت کنید.
 برای گزارش مشکلات امنیتی، به‌جای ثبت عمومی، به airid73@gmail.com ایمیل بزنید.
-این افزونه توسط اسپات‌پلیر توسعه داده نشده است؛ برای پرسش درباره حساب، دوره‌ها یا برنامه‌های اسپات‌پلیر با پشتیبانی اسپات‌پلیر تماس بگیرید.
+این افزونه توسط اسپات‌پلیر توسعه داده نشده است؛ برای پرسش درباره حساب، دوره‌ها یا برنامه‌های اسپات‌پلیر با پشتیبانی اسپات‌پلیر تماس بگیرید. نام و لوگوی اسپات‌پلیر که به عنوان آیکون فعالیت استفاده شده، متعلق به اسپات‌پلیر است.
 
 </div>
