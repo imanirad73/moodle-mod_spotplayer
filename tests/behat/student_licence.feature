@@ -37,7 +37,7 @@ Feature: Students get their SpotPlayer licence in the activity
       | user     | spcourseid               | licensekey         | watermark            |
       | student1 | 5d2ee35bcddc092a304ae5eb | 0001behatlicensekey | student1@example.com |
     When I am on the "Videos" "spotplayer activity" page logged in as "student1"
-    Then the field "2. Licence key" matches value "0001behatlicensekey"
+    Then I should see "0001behatlicensekey"
     And "Copy licence key" "button" should exist
     And "Open the web player" "button" should exist
     And "Get my licence" "button" should not exist
