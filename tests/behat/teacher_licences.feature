@@ -50,7 +50,7 @@ Feature: Teachers and administrators see SpotPlayer licences
       | student2 | C1     | student |
     When I am on the "Videos" "spotplayer activity" page logged in as "teacher1"
     And I click on "Create licences for all students without one" "link"
-    Then I should see "Create SpotPlayer licences for 2 students who do not have one yet?"
+    Then I should see "Create SpotPlayer licences for up to 2 students who do not have one yet?"
     And I press "Create licences for all students without one"
     And I should see "The licences will be created in the background"
     And I should see "Licences for the students without one are being created in the background."
