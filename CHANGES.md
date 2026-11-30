@@ -2,7 +2,9 @@
 
 All notable changes to this plugin are documented in this file.
 
-## [Unreleased]
+## [0.9.0] - 2026-12-01
+
+First public release (beta).
 
 ### Added
 - Activity linked to one SpotPlayer course, with an access limit, a choice of watermark (email address,

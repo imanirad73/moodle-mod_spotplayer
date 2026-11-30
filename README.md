@@ -1,10 +1,9 @@
 # SpotPlayer (`mod_spotplayer`)
 
-> [!WARNING]
-> **This plugin is under active development and is not ready for production use.**
-> Features may be incomplete, and the database structure may change without an upgrade path.
-> Please do not install it on a live Moodle site yet. Watch this repository or check the
-> [Releases](https://github.com/imanirad73/moodle-mod_spotplayer/releases) page for the first stable version.
+> [!NOTE]
+> **Beta release (MATURITY_BETA).** The plugin is feature-complete and being tested.
+> Try it on a test site first and report any problems in the
+> [issue tracker](https://github.com/imanirad73/moodle-mod_spotplayer/issues).
 
 An activity module that connects a Moodle course to a course protected by
 [SpotPlayer](https://spotplayer.ir), so every student gets their own SpotPlayer licence with a
@@ -209,7 +208,7 @@ SpotPlayer.
 
 | Plugin version | Moodle versions |
 |---|---|
-| 0.1 | 4.5 – 5.3 |
+| 0.9 (beta) | 4.5 – 5.3 |
 
 ## Author
 
@@ -227,10 +226,9 @@ License, or (at your option) any later version. See [LICENSE](LICENSE).
 
 <div dir="rtl">
 
-> [!WARNING]
-> **این افزونه در حال توسعه است و هنوز برای استفاده در سایت‌های واقعی آماده نیست.**
-> لطفاً تا انتشار نسخه پایدار، آن را روی سایت Moodle اصلی خود نصب نکنید.
-> برای اطلاع از نسخه‌های جدید، صفحه [Releases](https://github.com/imanirad73/moodle-mod_spotplayer/releases) را دنبال کنید.
+> [!NOTE]
+> **نسخه آزمایشی (Beta):** امکانات افزونه کامل است و در حال آزمایش است.
+> لطفاً ابتدا آن را روی یک سایت آزمایشی نصب کنید و مشکلات را در [بخش Issues](https://github.com/imanirad73/moodle-mod_spotplayer/issues) گزارش دهید.
 
 ### معرفی
 
