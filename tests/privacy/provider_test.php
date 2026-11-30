@@ -74,6 +74,22 @@ final class provider_test extends provider_testcase {
         $data = writer::with_context($context)->get_data([get_string('pluginname', 'mod_spotplayer')]);
         $this->assertCount(1, $data->licences);
         $this->assertSame('09121111111', $data->licences[0]->watermark);
+        foreach (['licenseurl', 'test', 'status', 'lasterror', 'timemodified'] as $field) {
+            $this->assertObjectHasProperty($field, $data->licences[0]);
+        }
+    }
+
+    public function test_metadata_describes_every_user_field(): void {
+        $collection = provider::get_metadata(new \core_privacy\local\metadata\collection('mod_spotplayer'));
+        $fields = [];
+        foreach ($collection->get_collection() as $item) {
+            if ($item->get_name() === 'spotplayer_license') {
+                $fields = array_keys($item->get_privacy_fields());
+            }
+        }
+        $expected = ['userid', 'spcourseid', 'licenseid', 'licensekey', 'licenseurl', 'name', 'watermark', 'test',
+            'status', 'lasterror', 'timecreated', 'timemodified'];
+        $this->assertEqualsCanonicalizing($expected, $fields);
     }
 
     public function test_delete_data_for_user(): void {

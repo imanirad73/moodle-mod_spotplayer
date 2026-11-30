@@ -50,9 +50,14 @@ class provider implements
             'spcourseid' => 'privacy:metadata:spotplayer_license:spcourseid',
             'licenseid' => 'privacy:metadata:spotplayer_license:licenseid',
             'licensekey' => 'privacy:metadata:spotplayer_license:licensekey',
+            'licenseurl' => 'privacy:metadata:spotplayer_license:licenseurl',
             'name' => 'privacy:metadata:spotplayer_license:name',
             'watermark' => 'privacy:metadata:spotplayer_license:watermark',
+            'test' => 'privacy:metadata:spotplayer_license:test',
+            'status' => 'privacy:metadata:spotplayer_license:status',
+            'lasterror' => 'privacy:metadata:spotplayer_license:lasterror',
             'timecreated' => 'privacy:metadata:spotplayer_license:timecreated',
+            'timemodified' => 'privacy:metadata:spotplayer_license:timemodified',
         ], 'privacy:metadata:spotplayer_license');
 
         $collection->add_external_location_link('spotplayer', [
@@ -116,9 +121,14 @@ class provider implements
                 'spcourseid' => $record->spcourseid,
                 'licenseid' => $record->licenseid,
                 'licensekey' => $record->licensekey,
+                'licenseurl' => $record->licenseurl,
                 'name' => $record->name,
                 'watermark' => $record->watermark,
+                'test' => transform::yesno($record->test),
+                'status' => self::status_name((int) $record->status),
+                'lasterror' => $record->lasterror,
                 'timecreated' => transform::datetime($record->timecreated),
+                'timemodified' => transform::datetime($record->timemodified),
             ];
         }
 
@@ -167,6 +177,20 @@ class provider implements
         }
         [$insql, $params] = $DB->get_in_or_equal($userlist->get_userids(), SQL_PARAMS_NAMED);
         $DB->delete_records_select('spotplayer_license', "userid $insql", $params);
+    }
+
+    /**
+     * Readable licence status for the export.
+     *
+     * @param int $status One of the license_manager STATUS_ constants.
+     * @return string
+     */
+    protected static function status_name(int $status): string {
+        $names = [
+            \mod_spotplayer\local\license_manager::STATUS_ISSUED => 'status_issued',
+            \mod_spotplayer\local\license_manager::STATUS_FAILED => 'status_failed',
+        ];
+        return get_string($names[$status] ?? 'status_pending', 'mod_spotplayer');
     }
 
     /**
