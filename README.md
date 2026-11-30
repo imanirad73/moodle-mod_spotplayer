@@ -23,6 +23,8 @@ personal watermark, without leaving Moodle.
 - Per-activity access limit: which items of the SpotPlayer course the licence can open.
 - Teachers see which students have a licence; administrators see all licences on the site. Every licence
   links to its page in the SpotPlayer panel.
+- Backup, restore and duplication of activities. The activity settings are copied; licences are not, as
+  they belong to the student and the SpotPlayer course, so students keep the licence they already have.
 - English and Persian interface with right-to-left support.
 
 ## Requirements
@@ -223,6 +225,7 @@ License, or (at your option) any later version. See [LICENSE](LICENSE).
 - نمایش آدرس ایمیل (پیش‌فرض)، تلفن همراه یا تلفن دانشجو به عنوان واترمارک، به انتخاب استاد در هر فعالیت. نام لایسنس با قالبی که مدیر تعیین می‌کند از پروفایل دانشجو ساخته می‌شود.
 - حد دسترسی برای هر فعالیت: کدام محتواهای دوره اسپات‌پلیر با لایسنس باز می‌شوند.
 - فهرست لایسنس‌ها برای استاد و مدیر سایت، با لینک هر لایسنس به صفحه آن در پنل اسپات‌پلیر.
+- پشتیبان‌گیری، بازیابی و کپی فعالیت. تنظیمات فعالیت کپی می‌شود ولی لایسنس‌ها نه، چون متعلق به دانشجو و دوره اسپات‌پلیر هستند؛ پس دانشجو همان لایسنس قبلی خود را دارد.
 - رابط انگلیسی و فارسی با پشتیبانی کامل از راست‌به‌چپ.
 
 ### پیش‌نیازها

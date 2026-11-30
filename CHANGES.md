@@ -21,4 +21,5 @@ All notable changes to this plugin are documented in this file.
 - A changed access limit is sent to the licences issued by the activity, in the background.
 - Import of an existing SpotPlayer licence as the licence of a user.
 - SpotPlayer logo as the activity icon, shown in its own colours.
+- Backup and restore of activity settings (licences are not part of a backup).
 - Privacy API provider, English and Persian language strings.
