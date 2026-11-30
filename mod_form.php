@@ -30,25 +30,17 @@ require_once($CFG->dirroot . '/course/moodleform_mod.php');
  * Activity settings form.
  */
 class mod_spotplayer_mod_form extends moodleform_mod {
-    /** Pattern for a SpotPlayer course id. */
-    public const COURSEID_PATTERN = '/^[0-9a-f]{24}$/i';
+    /** Pattern for a SpotPlayer course id (compared in lower case). */
+    public const COURSEID_PATTERN = \mod_spotplayer\local\api\client::ID_PATTERN;
 
     /** Pattern for a SpotPlayer access limit, e.g. 0-, 1-5 or 1,4-6,10-. */
-    public const ACCESSLIMIT_PATTERN = '/^\d+(-\d*)?(,\d+(-\d*)?)*$/';
+    public const ACCESSLIMIT_PATTERN = \mod_spotplayer\local\license_manager::ACCESSLIMIT_PATTERN;
 
     /** @var int[] Device limit fields and their defaults; devall is the total over all kinds. */
-    public const DEVICE_DEFAULTS = [
-        'devall' => 2,
-        'devwindows' => 1,
-        'devmacos' => 1,
-        'devlinux' => 0,
-        'devandroid' => 1,
-        'devios' => 1,
-        'devweb' => 1,
-    ];
+    public const DEVICE_DEFAULTS = \mod_spotplayer\local\license_manager::DEVICE_DEFAULTS;
 
     /** @var int Highest device limit SpotPlayer accepts. */
-    public const DEVICE_MAX = 99;
+    public const DEVICE_MAX = \mod_spotplayer\local\license_manager::DEVICE_MAX;
 
     /**
      * Define the form elements.
@@ -65,44 +57,45 @@ class mod_spotplayer_mod_form extends moodleform_mod {
 
         $this->standard_intro_elements();
 
-        $mform->addElement('header', 'spotplayersettings', get_string('spotplayersettings', 'spotplayer'));
+        $mform->addElement('header', 'spotplayersettings', get_string('spotplayersettings', 'mod_spotplayer'));
 
-        $mform->addElement('text', 'spcourseid', get_string('spcourseid', 'spotplayer'), ['size' => '30', 'dir' => 'ltr']);
+        $mform->addElement('text', 'spcourseid', get_string('spcourseid', 'mod_spotplayer'), ['size' => '30', 'dir' => 'ltr']);
         $mform->setType('spcourseid', PARAM_ALPHANUM);
         $mform->addRule('spcourseid', null, 'required', null, 'client');
-        $mform->addHelpButton('spcourseid', 'spcourseid', 'spotplayer');
+        $mform->addHelpButton('spcourseid', 'spcourseid', 'mod_spotplayer');
 
-        $mform->addElement('text', 'accesslimit', get_string('accesslimit', 'spotplayer'), ['size' => '30', 'dir' => 'ltr']);
+        $mform->addElement('text', 'accesslimit', get_string('accesslimit', 'mod_spotplayer'), ['size' => '30', 'dir' => 'ltr']);
         $mform->setType('accesslimit', PARAM_RAW_TRIMMED);
         $mform->setDefault('accesslimit', '0-');
         $mform->addRule('accesslimit', null, 'required', null, 'client');
-        $mform->addHelpButton('accesslimit', 'accesslimit', 'spotplayer');
+        $mform->addRule('accesslimit', get_string('maximumchars', '', 255), 'maxlength', 255, 'client');
+        $mform->addHelpButton('accesslimit', 'accesslimit', 'mod_spotplayer');
 
         $fields = [];
         foreach (\mod_spotplayer\local\license_manager::WATERMARK_FIELDS as $field) {
-            $fields[$field] = get_string('watermarkfield_' . $field, 'spotplayer');
+            $fields[$field] = get_string('watermarkfield_' . $field, 'mod_spotplayer');
         }
-        $mform->addElement('select', 'watermarkfield', get_string('watermarkfield', 'spotplayer'), $fields);
+        $mform->addElement('select', 'watermarkfield', get_string('watermarkfield', 'mod_spotplayer'), $fields);
         $mform->setDefault('watermarkfield', 'email');
-        $mform->addHelpButton('watermarkfield', 'watermarkfield', 'spotplayer');
+        $mform->addHelpButton('watermarkfield', 'watermarkfield', 'mod_spotplayer');
 
-        $mform->addElement('advcheckbox', 'webplayer', get_string('webplayer', 'spotplayer'));
+        $mform->addElement('advcheckbox', 'webplayer', get_string('webplayer', 'mod_spotplayer'));
         $mform->setDefault('webplayer', 1);
-        $mform->addHelpButton('webplayer', 'webplayer', 'spotplayer');
+        $mform->addHelpButton('webplayer', 'webplayer', 'mod_spotplayer');
 
         $mform->addElement(
             'static',
             'revokeinfo',
-            get_string('revokeinfo', 'spotplayer'),
-            get_string('revokeinfo_desc', 'spotplayer')
+            get_string('revokeinfo', 'mod_spotplayer'),
+            get_string('revokeinfo_desc', 'mod_spotplayer')
         );
 
-        $mform->addElement('header', 'devicesheading', get_string('devicesheading', 'spotplayer'));
-        $mform->addElement('advcheckbox', 'devicelimits', get_string('devicelimits', 'spotplayer'));
+        $mform->addElement('header', 'devicesheading', get_string('devicesheading', 'mod_spotplayer'));
+        $mform->addElement('advcheckbox', 'devicelimits', get_string('devicelimits', 'mod_spotplayer'));
         $mform->setDefault('devicelimits', 0);
-        $mform->addHelpButton('devicelimits', 'devicelimits', 'spotplayer');
+        $mform->addHelpButton('devicelimits', 'devicelimits', 'mod_spotplayer');
         foreach (self::DEVICE_DEFAULTS as $field => $default) {
-            $mform->addElement('text', $field, get_string($field, 'spotplayer'), ['size' => '3', 'dir' => 'ltr']);
+            $mform->addElement('text', $field, get_string($field, 'mod_spotplayer'), ['size' => '3', 'dir' => 'ltr']);
             $mform->setType($field, PARAM_INT);
             $mform->setDefault($field, $default);
             $mform->hideIf($field, 'devicelimits', 'notchecked');
@@ -120,23 +113,36 @@ class mod_spotplayer_mod_form extends moodleform_mod {
      * @return array Errors keyed by element name.
      */
     public function validation($data, $files) {
-        return array_merge(parent::validation($data, $files), self::validate_spotplayer_fields($data));
+        return array_merge(
+            parent::validation($data, $files),
+            self::validate_spotplayer_fields($data, (int) ($this->_instance ?? 0))
+        );
     }
 
     /**
      * Validate the SpotPlayer fields of the form.
      *
      * @param array $data Submitted data.
+     * @param int $instanceid Activity instance being edited; 0 for a new activity.
      * @return array Errors keyed by element name.
      */
-    public static function validate_spotplayer_fields(array $data): array {
+    public static function validate_spotplayer_fields(array $data, int $instanceid = 0): array {
+        global $DB;
         $errors = [];
 
-        if (!preg_match(self::COURSEID_PATTERN, trim($data['spcourseid'] ?? ''))) {
-            $errors['spcourseid'] = get_string('error_spcourseid', 'spotplayer');
+        $spcourseid = core_text::strtolower(trim($data['spcourseid'] ?? ''));
+        if (!preg_match(self::COURSEID_PATTERN, $spcourseid)) {
+            $errors['spcourseid'] = get_string('error_spcourseid', 'mod_spotplayer');
+        } else if (
+            $instanceid && \mod_spotplayer\local\license_manager::has_issued_licences($instanceid)
+                && $spcourseid !== $DB->get_field('spotplayer', 'spcourseid', ['id' => $instanceid])
+        ) {
+            // Licences belong to the SpotPlayer course; another course would let every student get a second licence.
+            $errors['spcourseid'] = get_string('error_spcourselocked', 'mod_spotplayer');
         }
-        if (!preg_match(self::ACCESSLIMIT_PATTERN, trim($data['accesslimit'] ?? ''))) {
-            $errors['accesslimit'] = get_string('error_accesslimit', 'spotplayer');
+        $accesslimit = trim($data['accesslimit'] ?? '');
+        if (!preg_match(self::ACCESSLIMIT_PATTERN, $accesslimit) || core_text::strlen($accesslimit) > 255) {
+            $errors['accesslimit'] = get_string('error_accesslimit', 'mod_spotplayer');
         }
 
         if (!empty($data['devicelimits'])) {
@@ -145,11 +151,11 @@ class mod_spotplayer_mod_form extends moodleform_mod {
                 $value = (int) ($data[$field] ?? -1);
                 if ($value < $min || $value > self::DEVICE_MAX) {
                     $range = (object) ['min' => $min, 'max' => self::DEVICE_MAX];
-                    $errors[$field] = get_string('error_devicelimit', 'spotplayer', $range);
+                    $errors[$field] = get_string('error_devicelimit', 'mod_spotplayer', $range);
                 }
             }
             if (!empty($data['webplayer']) && empty($errors['devweb']) && (int) $data['devweb'] === 0) {
-                $errors['devweb'] = get_string('error_webdevice', 'spotplayer');
+                $errors['devweb'] = get_string('error_webdevice', 'mod_spotplayer');
             }
         }
 

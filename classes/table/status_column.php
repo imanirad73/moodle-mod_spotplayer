@@ -27,7 +27,7 @@ use mod_spotplayer\local\license_manager;
  */
 class status_column {
     /**
-     * Licence status, with the last error of a failed request and a test licence mark.
+     * Licence status, with the last error of an unsuccessful request and a test licence mark.
      *
      * @param \stdClass $row Row with status (null if no licence), test and lasterror.
      * @param bool $download Plain text for a download.
@@ -39,25 +39,32 @@ class status_column {
         }
         $status = (int) $row->status;
         if ($status === license_manager::STATUS_ISSUED) {
-            $text = get_string('status_issued', 'mod_spotplayer');
-            if (!empty($row->test)) {
-                $text .= ' (' . get_string('status_test', 'mod_spotplayer') . ')';
-            }
+            $text = get_string(empty($row->test) ? 'status_issued' : 'status_issued_test', 'mod_spotplayer');
             return $download ? $text : s($text);
         }
+
         if ($status === license_manager::STATUS_FAILED) {
-            $text = get_string('status_failed', 'mod_spotplayer');
-            $error = trim((string) ($row->lasterror ?? ''));
-            if ($download) {
-                return $error === '' ? $text : $text . ': ' . $error;
-            }
-            $html = \html_writer::span(s($text), 'badge bg-danger badge-danger');
-            if ($error !== '') {
-                $html .= \html_writer::div(\html_writer::tag('small', s($error)), 'text-muted');
-            }
-            return $html;
+            $key = 'status_failed';
+            $badge = 'badge bg-danger badge-danger';
+        } else {
+            // An unknown outcome, or a request interrupted before the answer.
+            $key = 'status_unknown';
+            $badge = 'badge bg-warning badge-warning text-dark';
         }
-        return get_string('status_pending', 'mod_spotplayer');
+        $text = get_string($key, 'mod_spotplayer');
+        $error = trim((string) ($row->lasterror ?? ''));
+        if ($download) {
+            return $error === '' ? $text : get_string(
+                'status_witherror',
+                'mod_spotplayer',
+                (object) ['status' => $text, 'error' => $error]
+            );
+        }
+        $html = \html_writer::span(s($text), $badge);
+        if ($error !== '') {
+            $html .= \html_writer::div(\html_writer::tag('small', s($error)), 'text-muted');
+        }
+        return $html;
     }
 
     /**
@@ -65,20 +72,28 @@ class status_column {
      *
      * @param \stdClass $row Row with licenseid.
      * @param bool $download The URL as text for a download.
+     * @param string $username Name of the licence owner, for screen readers.
      * @return string
      */
-    public static function panel_link(\stdClass $row, bool $download): string {
+    public static function panel_link(\stdClass $row, bool $download, string $username = ''): string {
         if (empty($row->licenseid)) {
             return '';
         }
-        $url = license_manager::panel_url($row->licenseid);
+        try {
+            $url = license_manager::panel_url($row->licenseid);
+        } catch (\moodle_exception $e) {
+            // A malformed id must not break the whole list.
+            return '';
+        }
         if ($download) {
             return $url;
         }
+        $label = $username === '' ? get_string('openinpanel', 'mod_spotplayer')
+            : get_string('openinpanelfor', 'mod_spotplayer', $username);
         return \html_writer::link($url, get_string('openinpanel', 'mod_spotplayer'), [
             'target' => '_blank',
             'rel' => 'noopener noreferrer',
-            'dir' => 'ltr',
+            'aria-label' => $label . ' (' . get_string('opensinnewwindow') . ')',
         ]);
     }
 }

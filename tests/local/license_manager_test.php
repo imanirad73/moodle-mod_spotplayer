@@ -404,6 +404,131 @@ final class license_manager_test extends \advanced_testcase {
         $manager->import($other->id, self::LICENSEID, self::SPCOURSE);
     }
 
+    /**
+     * Errors after which SpotPlayer may or may not have created the licence.
+     *
+     * @return array
+     */
+    public static function ambiguous_error_provider(): array {
+        return [
+            'connection' => ['error_apiconnection'],
+            'unexpected response' => ['error_apiresponse'],
+        ];
+    }
+
+    /**
+     * After an ambiguous error the student cannot retry; staff can, explicitly.
+     *
+     * @dataProvider ambiguous_error_provider
+     * @param string $errorcode Error raised by the client.
+     */
+    public function test_ambiguous_failure_is_unknown_and_only_staff_can_retry(string $errorcode): void {
+        global $DB;
+
+        $client = $this->client_double();
+        $client->expects($this->exactly(2))->method('create_license')
+            ->willReturnOnConsecutiveCalls(
+                $this->throwException(new api_exception($errorcode)),
+                $this->created_response()
+            );
+        $manager = new license_manager($client);
+
+        try {
+            $manager->issue($this->instance, $this->student->id);
+            $this->fail('Exception expected');
+        } catch (api_exception $e) {
+            $this->assertSame($errorcode, $e->errorcode);
+        }
+        $this->assertEquals(
+            license_manager::STATUS_UNKNOWN,
+            $DB->get_field('spotplayer_license', 'status', ['userid' => $this->student->id])
+        );
+
+        try {
+            $manager->issue($this->instance, $this->student->id);
+            $this->fail('Exception expected');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('error_licenseunknown', $e->errorcode);
+        }
+
+        $context = \context_module::instance($this->instance->cmid);
+        $this->getDataGenerator()->enrol_user($this->student->id, $this->course->id, 'student');
+        $licence = $manager->issue_for($this->instance, $context, $this->student->id, true);
+        $this->assertEquals(license_manager::STATUS_ISSUED, $licence->status);
+    }
+
+    public function test_request_interrupted_before_the_answer_is_unknown(): void {
+        global $DB;
+        /** @var \mod_spotplayer_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('mod_spotplayer');
+        $generator->create_license([
+            'userid' => $this->student->id, 'spcourseid' => self::SPCOURSE, 'licenseid' => null,
+            'status' => license_manager::STATUS_PENDING,
+        ]);
+        $client = $this->client_double();
+        $client->expects($this->never())->method('create_license');
+
+        try {
+            (new license_manager($client))->issue($this->instance, $this->student->id);
+            $this->fail('Exception expected');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('error_licenseunknown', $e->errorcode);
+        }
+        $this->assertEquals(
+            license_manager::STATUS_UNKNOWN,
+            $DB->get_field('spotplayer_license', 'status', ['userid' => $this->student->id])
+        );
+    }
+
+    public function test_issue_for_requires_access_to_the_activity(): void {
+        $client = $this->client_double();
+        $client->expects($this->never())->method('create_license');
+        set_coursemodule_visible($this->instance->cmid, 0);
+        $context = \context_module::instance($this->instance->cmid);
+
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('error_noteligible', 'mod_spotplayer'));
+        (new license_manager($client))->issue_for($this->instance, $context, $this->student->id);
+    }
+
+    public function test_issue_refuses_invalid_spotplayer_course(): void {
+        $instance = clone $this->instance;
+        $instance->spcourseid = '';
+        $client = $this->client_double();
+        $client->expects($this->never())->method('create_license');
+
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('error_spcoursemissing', 'mod_spotplayer'));
+        (new license_manager($client))->issue($instance, $this->student->id);
+    }
+
+    public function test_import_is_logged_and_refuses_deleted_users(): void {
+        $client = $this->client_double();
+        $client->method('get_license')->willReturn(['_id' => self::LICENSEID, 'key' => 'k', 'name' => 'x']);
+        $manager = new license_manager($client);
+
+        $sink = $this->redirectEvents();
+        $manager->import($this->student->id, self::LICENSEID, self::SPCOURSE);
+        $events = $sink->get_events();
+        $this->assertCount(1, $events);
+        $this->assertInstanceOf(\mod_spotplayer\event\license_imported::class, $events[0]);
+        $this->assertEquals($this->student->id, $events[0]->relateduserid);
+
+        $deleted = $this->getDataGenerator()->create_user();
+        delete_user($deleted);
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage(get_string('error_importuser', 'mod_spotplayer'));
+        $manager->import($deleted->id, '5dcab540796f5d4d48a65799', self::SPCOURSE);
+    }
+
+    public function test_has_issued_licences(): void {
+        $this->assertFalse(license_manager::has_issued_licences($this->instance->id));
+        /** @var \mod_spotplayer_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('mod_spotplayer');
+        $generator->create_license(['userid' => $this->student->id, 'spotplayerid' => $this->instance->id]);
+        $this->assertTrue(license_manager::has_issued_licences($this->instance->id));
+    }
+
     public function test_get_license(): void {
         $manager = new license_manager($this->client_double());
         $this->assertNull($manager->get_license($this->student->id, self::SPCOURSE));

@@ -64,6 +64,7 @@ class provider implements
             'name' => 'privacy:metadata:spotplayer:name',
             'watermark' => 'privacy:metadata:spotplayer:watermark',
             'course' => 'privacy:metadata:spotplayer:course',
+            'webplayercookie' => 'privacy:metadata:spotplayer:webplayercookie',
         ], 'privacy:metadata:spotplayer');
 
         return $collection;

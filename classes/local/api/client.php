@@ -69,7 +69,8 @@ class client {
      */
     public static function from_config(): self {
         $apikey = trim((string) get_config('mod_spotplayer', 'apikey'));
-        if ($apikey === '') {
+        // A line break would let the key add HTTP headers.
+        if ($apikey === '' || preg_match('/[\r\n]/', $apikey)) {
             throw new api_exception('error_apinotconfigured');
         }
         return new self($apikey);
@@ -84,9 +85,11 @@ class client {
      */
     public function create_license(array $license): array {
         $response = $this->request(self::LICENSE_URL, $license);
-        if (empty($response['_id']) || !is_string($response['_id']) || empty($response['key'])) {
-            throw new api_exception('error_apiresponse', null, 'Licence created without _id or key');
+        $id = is_string($response['_id'] ?? null) ? \core_text::strtolower($response['_id']) : '';
+        if (!preg_match(self::ID_PATTERN, $id) || empty($response['key']) || !is_string($response['key'])) {
+            throw new api_exception('error_apiresponse', null, 'Licence created without a valid _id or key');
         }
+        $response['_id'] = $id;
         return $response;
     }
 

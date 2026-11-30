@@ -123,7 +123,7 @@ final class report_test extends \advanced_testcase {
 
         $summary = activity_licenses::summary($this->instance, $this->context);
 
-        $this->assertSame(['students' => 3, 'issued' => 1, 'failed' => 1, 'none' => 1], $summary);
+        $this->assertSame(['students' => 3, 'issued' => 1, 'failed' => 1, 'unknown' => 0, 'none' => 1], $summary);
     }
 
     public function test_panel_url(): void {
@@ -189,7 +189,25 @@ final class report_test extends \advanced_testcase {
         $this->assertEquals($this->instance->cmid, $rows[$active->id]->cmid);
         $this->assertSame($this->course->fullname, $rows[$active->id]->coursename);
 
-        $this->assertSame([$left->id], array_keys($this->site_rows(true)));
+        // Licences that need attention: user no longer enrolled, not linked to an activity, user deleted.
+        $this->assertEqualsCanonicalizing([$left->id, $orphan->id], array_keys($this->site_rows(true)));
+
+        delete_user($this->students[1]);
+        $rows = $this->site_rows();
+        $this->assertArrayHasKey($active->id, $rows, 'Licences of deleted users stay listed');
+        $this->assertEquals(1, $rows[$active->id]->userdeleted);
+        $this->assertEqualsCanonicalizing([$active->id, $left->id, $orphan->id], array_keys($this->site_rows(true)));
+    }
+
+    public function test_activity_table_follows_user_identity_settings(): void {
+        $this->setUser($this->teacher);
+        set_config('showuseridentity', '');
+        $table = new activity_licenses($this->instance, $this->context, false);
+        $this->assertNotContains('email', $table->columns ? array_keys($table->columns) : []);
+
+        set_config('showuseridentity', 'email');
+        $table = new activity_licenses($this->instance, $this->context, false);
+        $this->assertContains('email', array_keys($table->columns));
     }
 
     /**

@@ -34,7 +34,7 @@ $ADMIN->add('modsettings', new admin_category(
 
 $settings = new admin_settingpage(
     $section,
-    get_string('settings', 'mod_spotplayer'),
+    new lang_string('settings', 'mod_spotplayer'),
     'moodle/site:config',
     $disabled
 );
@@ -93,7 +93,7 @@ $ADMIN->add('modspotplayerfolder', $settings);
 
 $ADMIN->add('modspotplayerfolder', new admin_externalpage(
     'mod_spotplayer_licenses',
-    get_string('sitelicenses', 'mod_spotplayer'),
+    new lang_string('sitelicenses', 'mod_spotplayer'),
     new moodle_url('/mod/spotplayer/licenses.php'),
     'moodle/site:config',
     $disabled

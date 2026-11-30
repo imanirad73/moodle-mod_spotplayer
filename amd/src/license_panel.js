@@ -43,7 +43,12 @@ const loadScript = (url) => {
             script.src = url;
             script.async = true;
             script.onload = resolve;
-            script.onerror = () => reject(new Error('Cannot load ' + url));
+            script.onerror = () => {
+                // Allow a later attempt to load it again, e.g. after a short network failure.
+                scripts.delete(url);
+                script.remove();
+                reject(new Error('Cannot load ' + url));
+            };
             document.head.appendChild(script);
         }));
     }

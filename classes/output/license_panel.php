@@ -86,8 +86,10 @@ class license_panel implements \renderable, \templatable {
             'cmid' => $this->cm->id,
             'issued' => $issued,
             'failed' => $failed,
+            // Unknown outcome or interrupted request: SpotPlayer may have created the licence, staff decide.
             'pending' => !$issued && !$failed && $this->licence !== null,
-            'canrequest' => !$issued && $watermark !== '',
+            'canrequest' => !$issued && ($this->licence === null || $failed) && $watermark !== '',
+            'nowatermarkshown' => !$issued && ($this->licence === null || $failed) && $watermark === '',
             'watermarkfieldname' => get_string('watermarkfield_' . $field, 'mod_spotplayer'),
             'watermarkvalue' => $watermark,
             'actionurl' => (new \moodle_url('/mod/spotplayer/view.php', ['id' => $this->cm->id]))->out(false),

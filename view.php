@@ -39,7 +39,8 @@ $PAGE->set_url($pageurl);
 $PAGE->set_title(format_string($spotplayer->name));
 $PAGE->set_heading(format_string($course->fullname));
 
-$cangetlicense = has_capability('mod/spotplayer:getlicense', $context) && !isguestuser();
+// Only enrolled users get a licence; site administrators are not offered one through their bypass.
+$cangetlicense = !isguestuser() && is_enrolled($context, $USER, 'mod/spotplayer:getlicense', true);
 $canviewlicenses = has_capability('mod/spotplayer:viewlicenses', $context);
 $canmanagelicenses = $canviewlicenses && has_capability('mod/spotplayer:managelicenses', $context);
 $manager = new \mod_spotplayer\local\license_manager();
@@ -68,8 +69,9 @@ if ($cangetlicense && $action === 'getlicense' && data_submitted() && confirm_se
 // Create the licence of a student.
 if ($canmanagelicenses && $action === 'issuefor' && data_submitted() && confirm_sesskey()) {
     $userid = required_param('userid', PARAM_INT);
+    $force = optional_param('force', 0, PARAM_BOOL);
     try {
-        $manager->issue_for($spotplayer, $context, $userid);
+        $manager->issue_for($spotplayer, $context, $userid, (bool) $force);
         $name = fullname(core_user::get_user($userid, '*', MUST_EXIST));
         $message = s(get_string('licensecreatedfor', 'mod_spotplayer', $name));
         redirect($pageurl, $message, null, \core\output\notification::NOTIFY_SUCCESS);
@@ -134,6 +136,7 @@ if ($canviewlicenses) {
             ['label' => get_string('summary_issued', 'mod_spotplayer'), 'value' => $summary['issued']],
             ['label' => get_string('summary_none', 'mod_spotplayer'), 'value' => $summary['none']],
             ['label' => get_string('summary_failed', 'mod_spotplayer'), 'value' => $summary['failed']],
+            ['label' => get_string('summary_unknown', 'mod_spotplayer'), 'value' => $summary['unknown']],
         ]]);
         if (\mod_spotplayer\task\issue_licenses::is_queued($cm->id)) {
             echo $OUTPUT->notification(get_string('bulkissue_running', 'mod_spotplayer'), \core\output\notification::NOTIFY_INFO);

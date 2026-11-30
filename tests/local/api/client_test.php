@@ -161,6 +161,23 @@ final class client_test extends \advanced_testcase {
         $client->create_license(['course' => ['5d2ee35bcddc092a304ae5eb'], 'name' => 'a', 'watermark' => []]);
     }
 
+    public function test_create_response_with_malformed_id_is_rejected(): void {
+        $curl = $this->curl_double('post', '{"_id":"../abc","key":"k"}');
+        $client = new client('secret-key', $curl);
+
+        $this->expectException(api_exception::class);
+        $this->expectExceptionMessage(get_string('error_apiresponse', 'mod_spotplayer'));
+        $client->create_license(['course' => ['5d2ee35bcddc092a304ae5eb'], 'name' => 'a', 'watermark' => []]);
+    }
+
+    public function test_api_key_with_line_break_is_refused(): void {
+        $this->resetAfterTest();
+        set_config('apikey', "secret\r\nX-Injected: 1", 'mod_spotplayer');
+
+        $this->expectException(api_exception::class);
+        client::from_config();
+    }
+
     public function test_connection_error_is_reported(): void {
         $curl = $this->curl_double('post', '', 0, 28);
         $client = new client('secret-key', $curl);

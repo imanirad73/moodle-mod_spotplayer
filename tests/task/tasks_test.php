@@ -137,6 +137,36 @@ final class tasks_test extends \advanced_testcase {
         $this->assertEquals(2, $DB->count_records('spotplayer_license', ['status' => license_manager::STATUS_ISSUED]));
     }
 
+    public function test_issue_licenses_skips_unknown_licences_and_students_without_access(): void {
+        global $DB;
+
+        $this->generator->create_license([
+            'userid' => $this->students[1]->id, 'spcourseid' => self::SPCOURSE, 'licenseid' => null,
+            'status' => license_manager::STATUS_UNKNOWN,
+        ]);
+        $client = $this->client_double();
+        $client->expects($this->exactly(2))->method('create_license')
+            ->willReturnCallback(fn() => ['_id' => bin2hex(random_bytes(12)), 'key' => 'k', 'url' => '/u/']);
+
+        $task = new issue_licenses();
+        $task->set_custom_data(['cmid' => $this->instance->cmid]);
+        $this->run_task($task, $client);
+        $this->assertEquals(
+            license_manager::STATUS_UNKNOWN,
+            $DB->get_field('spotplayer_license', 'status', ['userid' => $this->students[1]->id])
+        );
+
+        // Nobody can open a hidden activity, so nobody gets a licence.
+        $hidden = $this->getDataGenerator()->create_module('spotplayer', [
+            'course' => $this->course->id, 'spcourseid' => '5d2ee35bcddc092a304ae5ec', 'visible' => 0,
+        ]);
+        $client = $this->client_double();
+        $client->expects($this->never())->method('create_license');
+        $task = new issue_licenses();
+        $task->set_custom_data(['cmid' => $hidden->cmid]);
+        $this->run_task($task, $client);
+    }
+
     public function test_issue_licenses_for_deleted_activity_does_nothing(): void {
         $client = $this->client_double();
         $client->expects($this->never())->method('create_license');

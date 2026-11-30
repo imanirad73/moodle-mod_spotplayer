@@ -55,21 +55,45 @@ Feature: Teachers and administrators see SpotPlayer licences
     And I should see "The licences will be created in the background"
     And I should see "Licences for the students without one are being created in the background."
 
-  Scenario: An administrator sees all licences and can filter those of users no longer enrolled
-    Given the following "course enrolments" exist:
-      | user     | course | role    |
-      | student1 | C1     | student |
-    And the following "mod_spotplayer > licenses" exist:
+  Scenario: An administrator sees all licences and can filter those that may need attention
+    Given the following "mod_spotplayer > licenses" exist:
       | user     | spcourseid               | licenseid                | watermark            |
       | student1 | 5d2ee35bcddc092a304ae5eb | 5dcab540796f5d4d48a6570f | student1@example.com |
-      | student2 | 5d2ee35bcddc092a304ae5eb | 5dcab540796f5d4d48a65710 | student2@example.com |
     When I log in as "admin"
     And I visit "/mod/spotplayer/licenses.php"
     Then I should see "Sara Ahmadi"
-    And I should see "Reza Karimi"
     And I should see "Unenrolling a user or deleting a course does not change the user's SpotPlayer licence"
-    And I click on "Show only licences of users no longer enrolled" "link"
-    And I should see "There are no licences of users who are no longer enrolled."
+    And I click on "Show only licences that may need attention" "link"
+    # The licence is not linked to an activity, so it is listed.
+    And I should see "Sara Ahmadi"
+    And I click on "Show all licences" "link"
+    And I should see "Sara Ahmadi"
+
+  Scenario: A non-editing teacher sees the licences but cannot create any
+    Given the following "users" exist:
+      | username | firstname | lastname |
+      | teacher2 | Nima      | Helper   |
+    And the following "course enrolments" exist:
+      | user     | course | role    |
+      | teacher2 | C1     | teacher |
+      | student1 | C1     | student |
+    When I am on the "Videos" "spotplayer activity" page logged in as "teacher2"
+    Then I should see "Sara Ahmadi"
+    And I should see "No licence yet"
+    And "Create licence" "button" should not exist
+    And "Create licences for all students without one" "link" should not exist
+
+  Scenario: Students and administrators who are not enrolled do not see the other panels
+    Given the following "course enrolments" exist:
+      | user     | course | role    |
+      | student1 | C1     | student |
+    When I am on the "Videos" "spotplayer activity" page logged in as "student1"
+    Then I should not see "SpotPlayer panel"
+    And I should not see "No licence yet"
+    And I log out
+    And I am on the "Videos" "spotplayer activity" page logged in as "admin"
+    And "Get my licence" "button" should not exist
+    And I should see "Sara Ahmadi"
 
   Scenario: An administrator sees a message when there are no licences
     When I log in as "admin"

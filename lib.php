@@ -57,6 +57,39 @@ function spotplayer_is_branded(): bool {
 }
 
 /**
+ * Make activity data safe to store when it did not come through the settings form, e.g. from a backup.
+ *
+ * Invalid values fall back to defaults; an invalid SpotPlayer course id becomes empty, so the activity cannot
+ * issue licences until a teacher sets a valid one.
+ *
+ * @param stdClass $data Activity data.
+ * @return stdClass The same object, cleaned.
+ */
+function spotplayer_clean_instance_data(stdClass $data): stdClass {
+    $manager = \mod_spotplayer\local\license_manager::class;
+
+    $spcourseid = core_text::strtolower(trim((string) ($data->spcourseid ?? '')));
+    $data->spcourseid = preg_match(\mod_spotplayer\local\api\client::ID_PATTERN, $spcourseid) ? $spcourseid : '';
+
+    $accesslimit = trim((string) ($data->accesslimit ?? ''));
+    $valid = preg_match($manager::ACCESSLIMIT_PATTERN, $accesslimit) && core_text::strlen($accesslimit) <= 255;
+    $data->accesslimit = $valid ? $accesslimit : '0-';
+
+    if (!in_array($data->watermarkfield ?? null, $manager::WATERMARK_FIELDS, true)) {
+        $data->watermarkfield = $manager::WATERMARK_FIELDS[0];
+    }
+
+    $data->devicelimits = empty($data->devicelimits) ? 0 : 1;
+    foreach ($manager::DEVICE_DEFAULTS as $field => $default) {
+        $value = isset($data->$field) ? (int) $data->$field : $default;
+        $data->$field = max($field === 'devall' ? 1 : 0, min($manager::DEVICE_MAX, $value));
+    }
+    $data->webplayer = empty($data->webplayer) ? 0 : 1;
+
+    return $data;
+}
+
+/**
  * Add a new SpotPlayer activity instance.
  *
  * @param stdClass $data Form data from mod_form.

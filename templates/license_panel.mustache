@@ -23,8 +23,9 @@
     * cmid - Course module id
     * issued - The licence exists
     * failed - The last attempt to create the licence failed
-    * pending - A licence request did not finish
+    * pending - The outcome of a licence request is unknown; staff must resolve it
     * canrequest - The student can request the licence now
+    * nowatermarkshown - The request is blocked because the watermark field is empty
     * watermarkfieldname - Name of the profile field used as watermark
     * watermarkvalue - Watermark text
     * actionurl - URL the request form posts to
@@ -47,6 +48,7 @@
         "failed": false,
         "pending": false,
         "canrequest": false,
+        "nowatermarkshown": false,
         "watermarkfieldname": "Email address",
         "watermarkvalue": "student@example.com",
         "actionurl": "https://example.com/mod/spotplayer/view.php?id=12",
@@ -74,7 +76,7 @@
             </div>
         {{/failed}}
         {{#pending}}
-            <div class="alert alert-info" role="status">{{#str}} licensepending, mod_spotplayer {{/str}}</div>
+            <div class="alert alert-warning" role="status">{{#str}} licenseunknown_student, mod_spotplayer {{/str}}</div>
         {{/pending}}
         {{#canrequest}}
             <p>{{intro}}</p>
@@ -87,9 +89,9 @@
                 </button>
             </form>
         {{/canrequest}}
-        {{^canrequest}}
+        {{#nowatermarkshown}}
             <div class="alert alert-danger" role="alert">{{nowatermark}}</div>
-        {{/canrequest}}
+        {{/nowatermarkshown}}
     {{/issued}}
 
     {{#issued}}
@@ -108,7 +110,7 @@
             <textarea class="form-control mb-2" id="mod_spotplayer-key-{{uniqid}}" rows="3" dir="ltr" readonly>{{licensekey}}</textarea>
             <button type="button" class="btn btn-secondary" data-action="copytoclipboard"
                 data-clipboard-target="#mod_spotplayer-key-{{uniqid}}"
-                data-clipboard-success-message="{{#str}} licensekeycopied, mod_spotplayer {{/str}}">
+                data-clipboard-success-message="{{#cleanstr}} licensekeycopied, mod_spotplayer {{/cleanstr}}">
                 {{#str}} copylicensekey, mod_spotplayer {{/str}}
             </button>
         </section>

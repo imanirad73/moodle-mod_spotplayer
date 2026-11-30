@@ -38,15 +38,15 @@ $PAGE->set_url('/mod/spotplayer/index.php', ['id' => $id]);
 $PAGE->set_title(format_string($course->fullname));
 $PAGE->set_heading(format_string($course->fullname));
 $PAGE->set_context($coursecontext);
-$PAGE->navbar->add(get_string('modulenameplural', 'spotplayer'));
+$PAGE->navbar->add(get_string('modulenameplural', 'mod_spotplayer'));
 
 echo $OUTPUT->header();
-echo $OUTPUT->heading(get_string('modulenameplural', 'spotplayer'));
+echo $OUTPUT->heading(get_string('modulenameplural', 'mod_spotplayer'));
 
 $instances = get_all_instances_in_course('spotplayer', $course);
 if (empty($instances)) {
     notice(
-        get_string('thereareno', 'moodle', get_string('modulenameplural', 'spotplayer')),
+        get_string('thereareno', 'moodle', get_string('modulenameplural', 'mod_spotplayer')),
         new moodle_url('/course/view.php', ['id' => $course->id])
     );
 }

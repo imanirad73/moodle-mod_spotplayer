@@ -91,7 +91,8 @@ class site_licenses extends \table_sql {
         }
 
         $namefields = \core_user\fields::for_name()->get_sql('u', false, '', '', false)->selects;
-        $fields = "l.id, l.userid, {$namefields}, u.email, l.spcourseid, l.status, l.licenseid, l.watermark, l.test,
+        $fields = "l.id, l.userid, {$namefields}, u.email, u.deleted AS userdeleted, l.spcourseid, l.status, l.licenseid,
+                   l.watermark, l.test,
                    l.lasterror, l.timecreated, s.name AS activityname, c.id AS courseid, c.fullname AS coursename,
                    cm.id AS cmid,
                    CASE WHEN s.id IS NULL THEN NULL WHEN " . sprintf($active, 'a') . " THEN 1 ELSE 0 END AS enrolled";
@@ -100,9 +101,12 @@ class site_licenses extends \table_sql {
             LEFT JOIN {spotplayer} s ON s.id = l.spotplayerid
             LEFT JOIN {course} c ON c.id = s.course
             LEFT JOIN {course_modules} cm ON cm.instance = s.id AND cm.module = :moduleid";
-        $where = 'u.deleted = 0';
+        // Licences of deleted users stay listed: they still work in SpotPlayer.
+        $where = '1 = 1';
         if ($notenrolled) {
-            $where .= ' AND s.id IS NOT NULL AND NOT ' . sprintf($active, 'b');
+            // Licences that may need attention in the panel: the user is deleted or no longer enrolled, or the
+            // licence is no longer linked to an activity (deleted activity or course, or imported).
+            $where = '(u.deleted = 1 OR s.id IS NULL OR NOT ' . sprintf($active, 'b') . ')';
         } else {
             foreach (['uestatusb', 'estatusb', 'timestartb', 'timeendb'] as $unused) {
                 unset($params[$unused]);
@@ -129,6 +133,11 @@ class site_licenses extends \table_sql {
      */
     public function col_fullname($row) {
         $name = fullname($row, true);
+        if (!empty($row->userdeleted)) {
+            $deleted = get_string('userdeleted', 'mod_spotplayer');
+            return $this->is_downloading() ? $name . ' (' . $deleted . ')'
+                : s($name) . ' ' . \html_writer::span(s($deleted), 'badge bg-secondary badge-secondary');
+        }
         if ($this->is_downloading()) {
             return $name;
         }
@@ -243,6 +252,6 @@ class site_licenses extends \table_sql {
      * @return string
      */
     public function col_panel($row) {
-        return status_column::panel_link($row, $this->is_downloading());
+        return status_column::panel_link($row, $this->is_downloading(), fullname($row, true));
     }
 }

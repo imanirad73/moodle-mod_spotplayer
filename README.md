@@ -14,7 +14,7 @@ personal watermark, without leaving Moodle.
 
 - Add a *SpotPlayer* activity to any course and link it to a course in your SpotPlayer panel.
 - Students request their licence from the activity page and get a licence key for the SpotPlayer apps
-  (Windows, macOS, Android, iOS) and, optionally, watch in the SpotPlayer web player on the same page.
+  (Windows, macOS, Linux, Android, iOS) and, optionally, watch in the SpotPlayer web player on the same page.
 - One licence per student and SpotPlayer course: a student never gets a second licence for the same
   SpotPlayer course, even if it is used in several activities or courses.
 - The watermark shows the student's email address (default), mobile phone or phone number, chosen in
@@ -34,6 +34,8 @@ personal watermark, without leaving Moodle.
 - A SpotPlayer account with at least one course, and its API key
 - Outgoing HTTPS from the Moodle server to `panel.spotplayer.ir` and `app.spotplayer.ir`
   (or your SpotPlayer rebranding domain)
+- Students' browsers load JavaScript from `app.spotplayer.ir` (or your rebranding domain) on the activity
+  page: the list of SpotPlayer apps and the SpotPlayer web player, as documented by SpotPlayer
 - Moodle cron running, for creating licences in bulk and for sending a changed access limit to existing
   licences
 
@@ -43,8 +45,8 @@ personal watermark, without leaving Moodle.
 
 1. Download the latest release ZIP from the
    [Releases](https://github.com/imanirad73/moodle-mod_spotplayer/releases) page.
-2. Extract it into `<moodle dirroot>/mod/spotplayer`
-   (for Moodle 5.1 and later: `<moodle dirroot>/public/mod/spotplayer`).
+2. Upload it in *Site administration → Plugins → Install plugins*, or extract it into
+   `<moodle dirroot>/mod/spotplayer` (for Moodle 5.1 and later: `<moodle dirroot>/public/mod/spotplayer`).
 3. Log in as an administrator and visit *Site administration → Notifications* to finish the installation.
 
 ### Installation with Git
@@ -96,9 +98,10 @@ must be a value the student cannot fake. The value is fixed when the licence is 
   authentication settings (*Site administration → Plugins → Authentication*, *Lock user fields*).
   Otherwise a user can enter a wrong number, or someone else's, before getting the licence.
 
-SpotPlayer rejects a licence whose watermark text is already used by another licence of the same
-SpotPlayer course. If a student already has a licence for the SpotPlayer course from another activity,
-that licence is shown, and the watermark and device settings of the second activity do not change it.
+Two licences of the same SpotPlayer course cannot have the same watermark text: the plugin refuses such a
+request, as SpotPlayer would. If a student already has a licence for the SpotPlayer course from another activity,
+that licence is shown, and the access limit, watermark and device settings of the second activity do not
+change it.
 Watermark and device settings apply to licences created after they are saved; to change an existing
 licence, open it in the SpotPlayer panel.
 
@@ -123,8 +126,9 @@ SpotPlayer in the background.
 
 *Site administration → Plugins → Activity modules → SpotPlayer → SpotPlayer licences* lists all licences
 of the site with their course and activity, whether the user is still enrolled, and a link to the
-SpotPlayer panel. Use *Show only licences of users no longer enrolled* to find licences you may want to
-change or disable in the panel.
+SpotPlayer panel. Licences of deleted users stay listed. Use *Show only licences that may need attention*
+to find licences you may want to change or disable in the panel: their user is deleted or no longer
+enrolled, or they are no longer linked to an activity (deleted activity or course, or imported).
 
 *Import an existing licence*, on the same page, records a licence that already exists in your
 SpotPlayer account (for example one created in the panel or by another website) as the licence of a
@@ -141,6 +145,21 @@ link shown next to it in the licence list of the activity or in
 The link opens `https://panel.spotplayer.ir/license/edit/<licence ID>` and requires a login to the
 SpotPlayer panel.
 
+**When SpotPlayer does not answer clearly**
+
+If a licence request times out or SpotPlayer's answer cannot be read, SpotPlayer may still have created
+(and charged) the licence. Such a licence is marked *Unknown*: the student cannot request it again and is
+asked to contact the teacher. Check the SpotPlayer panel: if the licence exists, record it with *Import an
+existing licence*; if not, a teacher with *Manage SpotPlayer licences* can use *Try again anyway*. A clear
+refusal by SpotPlayer (for example not enough credit) can be retried by the student.
+
+**Who can choose the SpotPlayer course**
+
+Any teacher who can add the activity can enter the ID of any course of your SpotPlayer account, and teachers
+who can enrol users can then have licences created for that course. Give these permissions only to people
+you trust with your SpotPlayer courses and credit. Once an activity has issued licences, its SpotPlayer
+course can no longer be changed.
+
 ## Capabilities
 
 | Capability | Description | Default roles |
@@ -153,9 +172,11 @@ SpotPlayer panel.
 
 ## Privacy
 
-The plugin stores, for each licence: the user, the SpotPlayer course ID, the licence ID and key, the
-licence name, the watermark text and the creation time. To create a licence it sends the licence name,
-the watermark text and the SpotPlayer course ID to SpotPlayer (spotplayer.ir).
+The plugin stores, for each licence: the user, the SpotPlayer course ID, the licence ID, key and download
+path, the licence name, the watermark text, whether it is a test licence, its status, the last error
+returned by SpotPlayer, and when it was created and changed. To create a licence it sends the licence
+name, the watermark text and the SpotPlayer course ID to SpotPlayer (spotplayer.ir). When a student opens
+the web player, the SpotPlayer cookie of their browser is sent to `app.spotplayer.ir` to renew it.
 It implements the Moodle Privacy API, so data stored in Moodle can be exported and deleted through the
 standard data-privacy tools. Data held by SpotPlayer must be removed in the SpotPlayer panel.
 
@@ -234,6 +255,7 @@ License, or (at your option) any later version. See [LICENSE](LICENSE).
 - PHP نسخه ۸.۱ یا بالاتر (طبق نیاز نسخه Moodle شما)
 - حساب اسپات‌پلیر با دست‌کم یک دوره و کلید API آن
 - دسترسی HTTPS خروجی از سرور Moodle به `panel.spotplayer.ir` و `app.spotplayer.ir` (یا دامنه ریبرندینگ شما)
+- مرورگر دانشجو در صفحه فعالیت، جاوااسکریپت را از `app.spotplayer.ir` (یا دامنه ریبرندینگ شما) بارگذاری می‌کند: فهرست برنامه‌های اسپات‌پلیر و پخش‌کننده وب، طبق مستندات اسپات‌پلیر
 - اجرای cron مودل، برای ساخت گروهی لایسنس و ارسال حد دسترسی تغییرکرده به لایسنس‌های موجود
 
 ### نصب
@@ -272,7 +294,11 @@ License, or (at your option) any later version. See [LICENSE](LICENSE).
 
 استاد زیر فعالیت، تعداد دانشجویان دارای لایسنس و فهرست دانشجویان را با وضعیت لایسنس، متن واترمارک و لینک لایسنس در پنل اسپات‌پلیر می‌بیند و می‌تواند آن را دانلود کند (CSV، اکسل و قالب‌های دیگر). استادی که اجازه «مدیریت لایسنس‌ها» را دارد، می‌تواند برای دانشجو لایسنس بسازد یا پس از خطا دوباره تلاش کند، یا برای همه دانشجویان بدون لایسنس یکجا لایسنس بسازد؛ ساخت گروهی در پس‌زمینه انجام می‌شود و چون هر لایسنس از اعتبار حساب اسپات‌پلیر کم می‌کند، ابتدا تأیید می‌خواهد. کلید لایسنس هرگز به استاد نمایش داده نمی‌شود. با تغییر «حد دسترسی» یک فعالیت، لایسنس‌هایی که آن فعالیت صادر کرده در پس‌زمینه در اسپات‌پلیر به‌روز می‌شوند.
 
-مدیر سایت در *مدیریت سایت ← افزونه‌ها ← فعالیت‌ها ← اسپات‌پلیر ← لایسنس‌های اسپات‌پلیر* همه لایسنس‌های سایت را با درس و فعالیت، وضعیت ثبت‌نام کاربر و لینک پنل اسپات‌پلیر می‌بیند. با گزینه «فقط لایسنس‌های کاربرانی که دیگر ثبت‌نام ندارند» می‌توانید لایسنس‌هایی را که شاید بخواهید در پنل تغییر دهید یا غیرفعال کنید پیدا کنید.
+مدیر سایت در *مدیریت سایت ← افزونه‌ها ← فعالیت‌ها ← اسپات‌پلیر ← لایسنس‌های اسپات‌پلیر* همه لایسنس‌های سایت را با درس و فعالیت، وضعیت ثبت‌نام کاربر و لینک پنل اسپات‌پلیر می‌بیند. لایسنس کاربران حذف‌شده هم در فهرست می‌ماند. با گزینه «فقط لایسنس‌هایی که ممکن است نیاز به رسیدگی داشته باشند» لایسنس‌هایی را پیدا کنید که کاربرشان حذف شده یا دیگر ثبت‌نام ندارد، یا دیگر به فعالیتی وصل نیستند (فعالیت یا درس حذف شده، یا وارد شده‌اند)، تا در صورت نیاز آن‌ها را در پنل تغییر دهید یا غیرفعال کنید.
+
+**وقتی اسپات‌پلیر پاسخ روشنی نمی‌دهد:** اگر درخواست لایسنس با قطع ارتباط یا پاسخ نامعتبر تمام شود، ممکن است اسپات‌پلیر لایسنس را ساخته (و هزینه‌اش را کم کرده) باشد. چنین لایسنسی «نامعلوم» علامت می‌خورد؛ دانشجو نمی‌تواند دوباره درخواست دهد و از او خواسته می‌شود با استاد تماس بگیرد. پنل اسپات‌پلیر را بررسی کنید: اگر لایسنس وجود دارد، آن را با «وارد کردن لایسنس موجود» ثبت کنید؛ وگرنه استادی که اجازه مدیریت لایسنس‌ها را دارد می‌تواند «با این حال دوباره تلاش کن» را بزند. رد صریح از طرف اسپات‌پلیر (مثلاً کمبود اعتبار) را خود دانشجو می‌تواند دوباره امتحان کند.
+
+**چه کسی دوره اسپات‌پلیر را انتخاب می‌کند:** هر استادی که بتواند این فعالیت را اضافه کند، می‌تواند شناسه هر دوره‌ای از حساب اسپات‌پلیر شما را وارد کند، و استادانی که می‌توانند کاربر ثبت‌نام کنند، می‌توانند برای آن دوره لایسنس بسازند. این دسترسی‌ها را فقط به افراد مورد اعتماد بدهید. پس از این که فعالیت لایسنس صادر کرد، دوره اسپات‌پلیر آن دیگر قابل تغییر نیست.
 
 با «وارد کردن لایسنس موجود» در همان صفحه، می‌توانید لایسنسی را که از قبل در حساب اسپات‌پلیر شما وجود دارد (مثلاً ساخته‌شده در پنل یا یک وب‌سایت دیگر) با وارد کردن کاربر، شناسه لایسنس و شناسه دوره اسپات‌پلیر، به عنوان لایسنس آن کاربر ثبت کنید تا در مودل به او نمایش داده شود.
 

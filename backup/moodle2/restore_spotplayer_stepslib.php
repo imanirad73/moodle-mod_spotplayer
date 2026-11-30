@@ -41,9 +41,11 @@ class restore_spotplayer_activity_structure_step extends restore_activity_struct
      * @param array $data Backed-up record.
      */
     protected function process_spotplayer($data) {
-        global $DB;
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/mod/spotplayer/lib.php');
 
-        $data = (object) $data;
+        // A backup file is not checked by the settings form.
+        $data = spotplayer_clean_instance_data((object) $data);
         $data->course = $this->get_courseid();
         $data->timemodified = time();
         unset($data->id);

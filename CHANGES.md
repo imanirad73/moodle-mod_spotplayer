@@ -22,4 +22,9 @@ All notable changes to this plugin are documented in this file.
 - Import of an existing SpotPlayer licence as the licence of a user.
 - SpotPlayer logo as the activity icon, shown in its own colours.
 - Backup and restore of activity settings (licences are not part of a backup).
+- Licences whose creation ended without a clear answer from SpotPlayer are marked unknown and can only be
+  retried by staff, to avoid paying twice; the SpotPlayer course of an activity is locked once it has issued
+  licences.
+- Licences are only offered to enrolled students who can open the activity; teacher lists follow the site's
+  user identity settings; the site list keeps licences of deleted users.
 - Privacy API provider, English and Persian language strings.

@@ -30,6 +30,18 @@ use mod_spotplayer\local\cookie_sync;
 require(__DIR__ . '/../../config.php');
 
 require_login(null, false);
+// Only users with a licence use the web player; nobody else can make this site call SpotPlayer.
+$haslicence = !isguestuser() && $DB->record_exists('spotplayer_license', [
+    'userid' => $USER->id,
+    'status' => \mod_spotplayer\local\license_manager::STATUS_ISSUED,
+]);
+// Nothing below uses the session; do not keep the user's other requests waiting during the call to SpotPlayer.
+\core\session\manager::write_close();
+if (!$haslicence) {
+    header('Cache-Control: no-store');
+    http_response_code(403);
+    die();
+}
 
 // The player only signals a refresh by sending the parameter; its value is not used.
 $force = optional_param('f', null, PARAM_RAW) !== null;
@@ -38,10 +50,10 @@ $old = (string) ($_COOKIE[cookie_sync::COOKIE] ?? '');
 if (cookie_sync::needs_refresh($old, (int) round(microtime(true) * 1000), $force)) {
     $new = cookie_sync::fetch($old);
     if ($new !== null) {
+        // A host-only cookie (no domain attribute): not shared with subdomains of the site.
         setcookie(cookie_sync::COOKIE, $new, [
             'expires' => time() + cookie_sync::LIFETIME,
             'path' => '/',
-            'domain' => (string) parse_url($CFG->wwwroot, PHP_URL_HOST),
             'secure' => is_https(),
             'httponly' => false,
             'samesite' => 'Lax',
