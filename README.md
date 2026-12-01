@@ -1,10 +1,5 @@
 # SpotPlayer (`mod_spotplayer`)
 
-> [!NOTE]
-> **Beta release (MATURITY_BETA).** The plugin is feature-complete and being tested.
-> Try it on a test site first and report any problems in the
-> [issue tracker](https://github.com/imanirad73/moodle-mod_spotplayer/issues).
-
 An activity module that connects a Moodle course to a course protected by
 [SpotPlayer](https://spotplayer.ir), so every student gets their own SpotPlayer licence with a
 personal watermark, without leaving Moodle.
@@ -201,14 +196,14 @@ Please report bugs and request features in the
 For security issues, do not open a public issue — email airid73@gmail.com instead.
 
 This plugin is not developed by SpotPlayer. For questions about your SpotPlayer account, courses
-or apps, contact SpotPlayer support. The SpotPlayer name and logo, used as the activity icon, belong to
-SpotPlayer.
+or apps, contact SpotPlayer support. The SpotPlayer name and logo, used as the activity icon with
+SpotPlayer's permission, belong to SpotPlayer.
 
 ## Moodle release support
 
 | Plugin version | Moodle versions |
 |---|---|
-| 0.9.x (beta) | 4.5 – 5.3 |
+| 1.0 | 4.5 – 5.3 |
 
 ## Author
 
@@ -225,10 +220,6 @@ License, or (at your option) any later version. See [LICENSE](LICENSE).
 ## راهنمای فارسی
 
 <div dir="rtl">
-
-> [!NOTE]
-> **نسخه آزمایشی (Beta):** امکانات افزونه کامل است و در حال آزمایش است.
-> لطفاً ابتدا آن را روی یک سایت آزمایشی نصب کنید و مشکلات را در [بخش Issues](https://github.com/imanirad73/moodle-mod_spotplayer/issues) گزارش دهید.
 
 ### معرفی
 
@@ -312,6 +303,6 @@ License, or (at your option) any later version. See [LICENSE](LICENSE).
 
 مشکلات و پیشنهادها را در [بخش Issues](https://github.com/imanirad73/moodle-mod_spotplayer/issues) ثبت کنید.
 برای گزارش مشکلات امنیتی، به‌جای ثبت عمومی، به airid73@gmail.com ایمیل بزنید.
-این افزونه توسط اسپات‌پلیر توسعه داده نشده است؛ برای پرسش درباره حساب، دوره‌ها یا برنامه‌های اسپات‌پلیر با پشتیبانی اسپات‌پلیر تماس بگیرید. نام و لوگوی اسپات‌پلیر که به عنوان آیکون فعالیت استفاده شده، متعلق به اسپات‌پلیر است.
+این افزونه توسط اسپات‌پلیر توسعه داده نشده است؛ برای پرسش درباره حساب، دوره‌ها یا برنامه‌های اسپات‌پلیر با پشتیبانی اسپات‌پلیر تماس بگیرید. نام و لوگوی اسپات‌پلیر که با اجازه اسپات‌پلیر به عنوان آیکون فعالیت استفاده شده، متعلق به اسپات‌پلیر است.
 
 </div>

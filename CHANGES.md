@@ -2,6 +2,10 @@
 
 All notable changes to this plugin are documented in this file.
 
+## [1.0.0] - 2026-12-01
+
+First stable release. No changes since 0.9.1.
+
 ## [0.9.1] - 2026-12-01
 
 ### Changed
