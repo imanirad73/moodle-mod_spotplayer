@@ -33,3 +33,8 @@
 .mod_spotplayer-summary-item {
     min-width: 9rem;
 }
+
+/* Space above the import form on the site licence list, like mt-4 (form headers take no extra classes). */
+.mod_spotplayer-import #id_importheading {
+    margin-top: 1.5rem;
+}

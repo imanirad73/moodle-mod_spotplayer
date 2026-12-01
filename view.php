@@ -151,7 +151,12 @@ if ($canviewlicenses) {
         $table->define_baseurl($pageurl);
         $table->out(50, false);
     }
-    echo $OUTPUT->notification(get_string('revokeinfo_desc', 'mod_spotplayer'), \core\output\notification::NOTIFY_INFO);
+    $revokeinfo = new \core\output\notification(
+        get_string('revokeinfo_desc', 'mod_spotplayer'),
+        \core\output\notification::NOTIFY_INFO
+    );
+    $revokeinfo->set_extra_classes(['mb-0', 'mt-4']);
+    echo $OUTPUT->render($revokeinfo);
 }
 
 echo $OUTPUT->footer();

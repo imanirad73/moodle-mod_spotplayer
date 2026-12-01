@@ -60,6 +60,8 @@ echo html_writer::div(html_writer::link($filterurl, $filterlabel, ['class' => 'b
 
 $table->out(50, false);
 
+echo html_writer::start_div('mod_spotplayer-import');
 $importform->display();
+echo html_writer::end_div();
 
 echo $OUTPUT->footer();
