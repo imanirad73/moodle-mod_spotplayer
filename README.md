@@ -208,7 +208,7 @@ SpotPlayer.
 
 | Plugin version | Moodle versions |
 |---|---|
-| 0.9 (beta) | 4.5 – 5.3 |
+| 0.9.x (beta) | 4.5 – 5.3 |
 
 ## Author
 

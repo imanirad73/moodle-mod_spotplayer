@@ -2,6 +2,11 @@
 
 All notable changes to this plugin are documented in this file.
 
+## [0.9.1] - 2026-12-01
+
+### Changed
+- Spacing of the licence notice in the teacher view, the web player section and the licence import form.
+
 ## [0.9.0] - 2026-12-01
 
 First public release (beta).
