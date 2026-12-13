@@ -35,6 +35,13 @@ personal watermark, without leaving Moodle.
 
 ## Installation
 
+### From the Moodle plugins directory (recommended)
+
+1. As an administrator go to *Site administration → Plugins → Install plugins*.
+2. Search for **SpotPlayer** and choose *Install now*, or upload the ZIP file downloaded from
+   [moodle.org/plugins/mod_spotplayer](https://moodle.org/plugins/mod_spotplayer).
+3. Follow the on-screen instructions to complete the installation.
+
 ### Manual installation from a ZIP file
 
 1. Download the latest release ZIP from the
@@ -248,6 +255,15 @@ License, or (at your option) any later version. See [LICENSE](LICENSE).
 - اجرای cron مودل، برای ساخت گروهی لایسنس و ارسال حد دسترسی تغییرکرده به لایسنس‌های موجود
 
 ### نصب
+
+**از مخزن افزونه‌های Moodle (پیشنهادی):**
+
+1. با حساب مدیر سایت به *مدیریت سایت ← افزونه‌ها ← نصب افزونه‌ها* بروید.
+2. عبارت **SpotPlayer** را جستجو کنید و «نصب» را بزنید، یا فایل ZIP دریافت‌شده از
+   [moodle.org/plugins/mod_spotplayer](https://moodle.org/plugins/mod_spotplayer) را بارگذاری کنید.
+3. مراحل نصب را تا پایان دنبال کنید.
+
+**نصب دستی از فایل ZIP:**
 
 1. فایل ZIP آخرین نسخه را از صفحه [Releases](https://github.com/imanirad73/moodle-mod_spotplayer/releases) دریافت کنید.
 2. با حساب مدیر سایت به *مدیریت سایت ← افزونه‌ها ← نصب افزونه‌ها* بروید و فایل ZIP را بارگذاری کنید
