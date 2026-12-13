@@ -33,8 +33,11 @@ final class status_column_test extends \advanced_testcase {
 
         $html = status_column::panel_link($row, false, 'Sara Ahmadi');
 
-        $label = get_string('newwindowlabel', 'mod_spotplayer',
-            get_string('openinpanelfor', 'mod_spotplayer', 'Sara Ahmadi'));
+        $label = get_string(
+            'newwindowlabel',
+            'mod_spotplayer',
+            get_string('openinpanelfor', 'mod_spotplayer', 'Sara Ahmadi')
+        );
         $this->assertStringContainsString('aria-label="' . s($label) . '"', $html);
         $this->assertStringContainsString('href="https://panel.spotplayer.ir/license/edit/5dcab540796f5d4d48a6570f"', $html);
         $this->assertStringContainsString('target="_blank"', $html);
@@ -42,8 +45,10 @@ final class status_column_test extends \advanced_testcase {
 
     public function test_panel_link_in_download_and_without_licence(): void {
         $row = (object) ['licenseid' => '5dcab540796f5d4d48a6570f'];
-        $this->assertSame('https://panel.spotplayer.ir/license/edit/5dcab540796f5d4d48a6570f',
-            status_column::panel_link($row, true));
+        $this->assertSame(
+            'https://panel.spotplayer.ir/license/edit/5dcab540796f5d4d48a6570f',
+            status_column::panel_link($row, true)
+        );
         $this->assertSame('', status_column::panel_link((object) ['licenseid' => null], false));
         $this->assertSame('', status_column::panel_link((object) ['licenseid' => 'not-an-id'], false));
     }
@@ -54,8 +59,11 @@ final class status_column_test extends \advanced_testcase {
         $this->assertSame(get_string('status_issued_test', 'mod_spotplayer'), status_column::format($issuedtest, true));
         $failed = (object) ['status' => license_manager::STATUS_FAILED, 'lasterror' => 'No credit'];
         $this->assertSame(
-            get_string('status_witherror', 'mod_spotplayer',
-                (object) ['status' => get_string('status_failed', 'mod_spotplayer'), 'error' => 'No credit']),
+            get_string(
+                'status_witherror',
+                'mod_spotplayer',
+                (object) ['status' => get_string('status_failed', 'mod_spotplayer'), 'error' => 'No credit']
+            ),
             status_column::format($failed, true)
         );
     }

@@ -2,6 +2,12 @@
 
 All notable changes to this plugin are documented in this file.
 
+## [1.0.1] - 2026-12-13
+
+### Fixed
+- The accessible label of the SpotPlayer panel link is one translatable string instead of joined text.
+- The clipboard handling of the licence key is loaded by the plugin's AMD module instead of inline JavaScript.
+
 ## [1.0.0] - 2026-12-01
 
 First stable release. No changes since 0.9.1.
