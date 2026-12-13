@@ -119,7 +119,6 @@ if ($cangetlicense) {
     $panel = new \mod_spotplayer\output\license_panel($spotplayer, $cm, $USER->id, $licence);
     echo $OUTPUT->render($panel);
     $PAGE->requires->js_call_amd('mod_spotplayer/license_panel', 'init');
-    $PAGE->requires->js_amd_inline("require(['core/copy_to_clipboard']);");
 } else if (!$canviewlicenses) {
     echo $OUTPUT->notification(get_string('cannotgetlicense', 'mod_spotplayer'), \core\output\notification::NOTIFY_INFO);
 }

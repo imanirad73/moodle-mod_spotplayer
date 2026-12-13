@@ -42,6 +42,15 @@ Feature: Students get their SpotPlayer licence in the activity
     And "Open the web player" "button" should exist
     And "Get my licence" "button" should not exist
 
+  @javascript
+  Scenario: A student copies the licence key
+    Given the following "mod_spotplayer > licenses" exist:
+      | user     | spcourseid               | licensekey          | watermark            |
+      | student1 | 5d2ee35bcddc092a304ae5eb | 0001behatlicensekey | student1@example.com |
+    When I am on the "Videos" "spotplayer activity" page logged in as "student1"
+    And I press "Copy licence key"
+    Then I should see "Licence key copied to the clipboard."
+
   Scenario: A failed licence request can be tried again
     Given the following "mod_spotplayer > licenses" exist:
       | user     | spcourseid               | licenseid | licensekey | status | lasterror       |

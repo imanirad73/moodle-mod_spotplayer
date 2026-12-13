@@ -93,7 +93,7 @@ class status_column {
         return \html_writer::link($url, get_string('openinpanel', 'mod_spotplayer'), [
             'target' => '_blank',
             'rel' => 'noopener noreferrer',
-            'aria-label' => $label . ' (' . get_string('opensinnewwindow') . ')',
+            'aria-label' => get_string('newwindowlabel', 'mod_spotplayer', $label),
         ]);
     }
 }

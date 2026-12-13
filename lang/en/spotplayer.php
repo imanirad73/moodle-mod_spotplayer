@@ -111,6 +111,7 @@ $string['modulename_help'] = 'The SpotPlayer activity gives each student their o
 $string['modulenameplural'] = 'SpotPlayer activities';
 $string['nametemplate'] = 'Licence name';
 $string['nametemplate_desc'] = 'Name of the licence in the SpotPlayer panel. It is only shown to you, for searching.';
+$string['newwindowlabel'] = '{$a} (opens in new window)';
 $string['nolicenses_notenrolled'] = 'No licence needs attention: every licence belongs to an existing user who is still enrolled in the course of its activity.';
 $string['nolicenses_site'] = 'No licences have been created yet.';
 $string['nostudents'] = 'No one can get a licence in this activity yet. Students enrolled in the course appear here, with the status of their licence.';

@@ -26,6 +26,8 @@
 
 import {getString} from 'core/str';
 import Notification from 'core/notification';
+// Handles the copy button of the licence key (data-action="copytoclipboard").
+import 'core/copy_to_clipboard';
 
 /** @type {Map<string, Promise>} Scripts already requested, by URL. */
 const scripts = new Map();
