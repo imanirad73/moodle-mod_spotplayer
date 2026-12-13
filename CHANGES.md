@@ -8,6 +8,9 @@ All notable changes to this plugin are documented in this file.
 - The accessible label of the SpotPlayer panel link is one translatable string instead of joined text.
 - The clipboard handling of the licence key is loaded by the plugin's AMD module instead of inline JavaScript.
 
+### Changed
+- README: installation from the Moodle plugins directory, with a link to the plugin page.
+
 ## [1.0.0] - 2026-12-01
 
 First stable release. No changes since 0.9.1.
