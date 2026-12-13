@@ -39,7 +39,7 @@ personal watermark, without leaving Moodle.
 
 1. As an administrator go to *Site administration → Plugins → Install plugins*.
 2. Search for **SpotPlayer** and choose *Install now*, or upload the ZIP file downloaded from
-   [moodle.org/plugins/mod_spotplayer](https://moodle.org/plugins/mod_spotplayer).
+   [marketplace.moodle.com/plugins/mod_spotplayer](https://marketplace.moodle.com/plugins/mod_spotplayer).
 3. Follow the on-screen instructions to complete the installation.
 
 ### Manual installation from a ZIP file
@@ -260,7 +260,7 @@ License, or (at your option) any later version. See [LICENSE](LICENSE).
 
 1. با حساب مدیر سایت به *مدیریت سایت ← افزونه‌ها ← نصب افزونه‌ها* بروید.
 2. عبارت **SpotPlayer** را جستجو کنید و «نصب» را بزنید، یا فایل ZIP دریافت‌شده از
-   [moodle.org/plugins/mod_spotplayer](https://moodle.org/plugins/mod_spotplayer) را بارگذاری کنید.
+   [marketplace.moodle.com/plugins/mod_spotplayer](https://marketplace.moodle.com/plugins/mod_spotplayer) را بارگذاری کنید.
 3. مراحل نصب را تا پایان دنبال کنید.
 
 **نصب دستی از فایل ZIP:**
